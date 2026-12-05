@@ -12,8 +12,9 @@ import 'package:tahfeez_ai/quran/domain/models/quran_location.dart';
 
 import '../../test_helpers/memory_storage.dart';
 
-/// The khatmah counts a page read once on screen for 20 s (both pages of a
-/// spread), keeps itself in storage, and Home shows today's share.
+/// The khatmah counts a page read when turned on from after 20 s on it, or
+/// after 2 minutes on screen (both pages of a spread), keeps itself in
+/// storage, and Home shows today's share.
 void main() {
   late MemoryStorage storage;
   var now = DateTime(2026, 11, 12, 9);
@@ -35,13 +36,14 @@ void main() {
     return c;
   }
 
+  // The Mushaf screen showing the pages.
+  final screen = Object();
   Future<void> show(ProviderContainer c, int page) async => c
       .read(mushafRecitationTargetProvider.notifier)
-      .show(Object(), QuranLocation.page(1, page));
+      .show(screen, QuranLocation.page(1, page));
 
-  testWidgets('a page on screen for 20 s is read; turned past, it is not', (
-    tester,
-  ) async {
+  testWidgets('a page is read when turned on from after 20 s; leafed past, '
+      'it is not', (tester) async {
     final c = container();
     await c.read(khatmahProvider.future);
     await c.read(khatmahProvider.notifier).start(30);
@@ -50,9 +52,61 @@ void main() {
     await show(c, 2); // turned on before 20 s
     await tester.pump(const Duration(seconds: 21));
     await tester.pump();
+    // Page 2 still open: not read yet.
+    expect(c.read(khatmahProvider).value!.readOn, isEmpty);
+    await show(c, 3); // turned on after 20 s
+    await tester.pump();
     final k = c.read(khatmahProvider).value!;
     expect(k.readOn.keys, [2]);
     expect(k.readOn[2], '2026-11-12');
+    // Its two minutes run out (no timer left pending).
+    await tester.pump(KhatmahController.onScreen);
+  });
+
+  testWidgets('opened and left mid-page: still the page to read on from '
+      '(owner, 2026-12-05: 57 counted as its recitation began)', (
+    tester,
+  ) async {
+    final c = container();
+    await c.read(khatmahProvider.future);
+    await c.read(khatmahProvider.notifier).start(30);
+    await show(c, 57);
+    await tester.pump(const Duration(seconds: 90));
+    // The Mushaf closed: nothing on screen.
+    c.read(mushafRecitationTargetProvider.notifier).clear(screen);
+    await tester.pump(const Duration(minutes: 3));
+    expect(c.read(khatmahProvider).value!.readOn, isEmpty);
+    // Its two minutes run out (no timer left pending).
+    await tester.pump(KhatmahController.onScreen);
+  });
+
+  testWidgets('two minutes on a page count it read without turning on', (
+    tester,
+  ) async {
+    final c = container();
+    await c.read(khatmahProvider.future);
+    await c.read(khatmahProvider.notifier).start(30);
+    await show(c, 57);
+    await tester.pump(const Duration(seconds: 119));
+    expect(c.read(khatmahProvider).value!.readOn, isEmpty);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(c.read(khatmahProvider).value!.readOn.keys, [57]);
+    // Its two minutes run out (no timer left pending).
+    await tester.pump(KhatmahController.onScreen);
+  });
+
+  testWidgets('turning back does not count the page left', (tester) async {
+    final c = container();
+    await c.read(khatmahProvider.future);
+    await c.read(khatmahProvider.notifier).start(30);
+    await show(c, 10);
+    await tester.pump(const Duration(seconds: 30));
+    await show(c, 9);
+    await tester.pump();
+    expect(c.read(khatmahProvider).value!.readOn, isEmpty);
+    // Its two minutes run out (no timer left pending).
+    await tester.pump(KhatmahController.onScreen);
   });
 
   testWidgets('a two-page spread: both pages', (tester) async {
@@ -61,8 +115,11 @@ void main() {
     await c.read(khatmahProvider.notifier).start(30);
     await show(c, 4); // pages 3 and 4 shown
     await tester.pump(const Duration(seconds: 21));
+    await show(c, 6); // on to pages 5 and 6
     await tester.pump();
     expect(c.read(khatmahProvider).value!.readOn.keys.toSet(), {3, 4});
+    // Its two minutes run out (no timer left pending).
+    await tester.pump(KhatmahController.onScreen);
   });
 
   testWidgets('no khatmah: nothing is recorded', (tester) async {
@@ -73,6 +130,8 @@ void main() {
     await tester.pump();
     expect(c.read(khatmahProvider).value, isNull);
     expect(storage.values, isEmpty);
+    // Its two minutes run out (no timer left pending).
+    await tester.pump(KhatmahController.onScreen);
   });
 
   testWidgets('kept in storage: read back, ended removed', (tester) async {

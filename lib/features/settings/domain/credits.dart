@@ -488,6 +488,15 @@ const credits = <Credit>[
     useEn: 'The app’s text',
     useAr: 'خطوط نصوص التطبيق',
   ),
+  Credit(
+    group: CreditGroup.mushaf,
+    name: 'Aref Ruqaa',
+    owner: 'The Aref Ruqaa Project Authors (Khaled Hosny and others)',
+    licence: 'SIL Open Font License 1.1',
+    url: 'https://github.com/aliftype/aref-ruqaa',
+    useEn: 'The 99 names of Allah, in calligraphy',
+    useAr: 'خط الأسماء الحسنى',
+  ),
   // ── Recitation AI ──
   Credit(
     group: CreditGroup.ai,
@@ -631,6 +640,19 @@ const credits = <Credit>[
     url: 'https://github.com/fawazahmed0/hadith-api',
     useEn: 'Duas: 19 supplications from Sahih al-Bukhari and Sahih Muslim',
     useAr: 'الأدعية: ١٩ دعاءً من صحيحي البخاري ومسلم',
+  ),
+  Credit(
+    group: CreditGroup.data,
+    name:
+        'Lists of the names of Allah — Wikipedia (English and 17 other '
+        'languages), as of 30 November 2026',
+    owner: 'Wikipedia contributors',
+    licence: 'CC BY-SA 4.0 (the names’ data shared under the same licence)',
+    url: 'https://en.wikipedia.org/wiki/Names_of_God_in_Islam',
+    useEn:
+        'The 99 names of Allah: the list, each name’s transliteration and '
+        'meaning',
+    useAr: 'الأسماء الحسنى: قائمتها ونطق كل اسم ومعناه',
   ),
   Credit(
     group: CreditGroup.data,

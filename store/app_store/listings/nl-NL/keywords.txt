@@ -1,1 +1,1 @@
-koran,hifz,tajweed,mushaf,recitatie,islam,moslim,tafsir,soera,vers,reciteur,arabisch,juz,quran
+koran,hifz,tajweed,mushaf,islam,moslim,tafsir,soera,juz,quran,gebedstijden,gebed,qibla,adhan,dua

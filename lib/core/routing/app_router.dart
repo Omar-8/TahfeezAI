@@ -16,6 +16,7 @@ import '../../features/habits/presentation/habit_detail_screen.dart';
 import '../../features/habits/presentation/habit_template_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/home/presentation/hijri_calendar_screen.dart';
+import '../../features/names99/presentation/allah_names_screen.dart';
 import '../../features/prayer/presentation/prayer_screen.dart';
 import '../../features/athkar/presentation/athkar_look.dart';
 import '../../features/athkar/presentation/athkar_screen.dart';
@@ -172,6 +173,12 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.hijriCalendar,
         pageBuilder: (context, state) =>
             tahfeezPage(state, const HijriCalendarScreen()),
+      ),
+      // The 99 names of Allah (owner, 2026-11-30: from the side menu).
+      GoRoute(
+        path: AppRoutes.allahNames,
+        pageBuilder: (context, state) =>
+            tahfeezPage(state, const AllahNamesScreen()),
       ),
       // Habits (owner, 2026-11-21): today's and their progress; adding
       // one (ready-made, or one's own); one habit; a wird counted.

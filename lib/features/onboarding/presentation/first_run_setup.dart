@@ -1072,7 +1072,7 @@ class _TryDemoState extends ConsumerState<_TryDemo> {
             else
               AyahTranslations(ayahId: _demoAyah, colors: colors),
           if (opened == _Opened.tafsir)
-            if (ref.watch(shownTafsirIdProvider) == null)
+            if (ref.watch(shownTafsirIdsProvider).isEmpty)
               Text(l10n.ayahSheetNoTafsir)
             else
               AyahTafsir(

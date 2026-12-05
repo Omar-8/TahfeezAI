@@ -165,6 +165,13 @@ class _MushafPagerState extends ConsumerState<MushafPager> {
   int _itemCount = 1;
 
   void _onPageChanged(int pageNumber) {
+    // A mistake's hint (or a word's pill) belongs to the page it was on:
+    // turned past — by hand, or by the recitation following on — it goes
+    // (it sits on the app's overlay and stayed over the new page).
+    if (pageNumber != _currentPageNumber) {
+      MistakePeek.hide();
+      WordPeek.hide();
+    }
     setState(() => _currentPageNumber = pageNumber);
     widget.onPageChanged(pageNumber);
   }
@@ -955,18 +962,11 @@ class _MushafPagerState extends ConsumerState<MushafPager> {
   Widget _rightToLeft(Widget pageView) =>
       Directionality(textDirection: TextDirection.ltr, child: pageView);
 
-  void _showMistakeHint(MistakeHint hint) {
-    final pagerBox = context.findRenderObject();
-    showMistakeHint(
-      context,
-      ref,
-      hint,
-      // (The page's top: a word on its first line has it below.)
-      top: pagerBox is RenderBox && pagerBox.hasSize
-          ? pagerBox.localToGlobal(Offset.zero).dy
-          : null,
-    );
-  }
+  // Always above its word, over the bar above the page if it must be
+  // (owner, 2026-12-04): below a first-line word it hid the second line,
+  // the one read next. (Below only with no room at all: the screen's top.)
+  void _showMistakeHint(MistakeHint hint) =>
+      showMistakeHint(context, ref, hint);
 
   /// A long-pressed word's ayah, in its sheet; completes when it closes.
   Future<void> _showAyahInfo(

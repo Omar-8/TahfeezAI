@@ -11,6 +11,7 @@ import '../../../core/theme/quran_text_style.dart';
 import '../application/mushaf_word_overlay.dart';
 import '../../../quran/application/ayah_reading_extras.dart';
 import '../../../quran/application/quran_script_code.dart';
+import '../../../quran/application/tafsir_library_controller.dart';
 import '../../../quran/application/tafsir_verse_text.dart';
 import '../../../quran/domain/models/ayah_models.dart';
 import '../../../quran/domain/models/quran_refs.dart';
@@ -375,6 +376,8 @@ class AyahTranslations extends ConsumerWidget {
   }
 }
 
+/// The chosen tafsirs' notes on [verse], one after another — each headed
+/// by its name when there are several.
 class AyahTafsir extends ConsumerWidget {
   const AyahTafsir({super.key, required this.verse, required this.colors});
 
@@ -383,8 +386,52 @@ class AyahTafsir extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tafsirId = ref.watch(shownTafsirIdProvider);
-    if (tafsirId == null) return const SizedBox.shrink();
+    final ids = ref.watch(shownTafsirIdsProvider);
+    if (ids.isEmpty) return const SizedBox.shrink();
+    if (ids.length == 1) {
+      return _OneTafsir(verse: verse, colors: colors, tafsirId: ids.single);
+    }
+    final l10n = AppLocalizations.of(context);
+    final works = {
+      for (final t in ref.watch(tafsirLibraryControllerProvider).value ?? [])
+        t.work.id: t.work,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: TahfeezSpacing.md,
+      children: [
+        for (final id in ids)
+          _OneTafsir(
+            verse: verse,
+            colors: colors,
+            tafsirId: id,
+            name: switch (works[id]) {
+              final work? => tafsirName(l10n, work),
+              null => null,
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _OneTafsir extends ConsumerWidget {
+  const _OneTafsir({
+    required this.verse,
+    required this.colors,
+    required this.tafsirId,
+    this.name,
+  });
+
+  final VerseRef verse;
+  final MushafAppearanceColors colors;
+  final String tafsirId;
+
+  /// Shown above the note (several tafsirs).
+  final String? name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final loaded = ref.watch(
       tafsirVerseTextProvider(
         chapterNo: verse.chapterNo,
@@ -395,35 +442,57 @@ class AyahTafsir extends ConsumerWidget {
     final theme = Theme.of(context);
     if (!loaded.hasValue) return const SizedBox.shrink();
     final text = loaded.value;
+    final direction = rtlLanguages.contains(tafsirId.split('-').first)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+    final Widget body;
     if (text == null) {
       // A tafsir that comments only on some ayahs (Ahsan-ul-Bayan).
-      return Text(
+      body = Text(
         AppLocalizations.of(context).tafsirNoNote,
         key: ValueKey(
-          'ayah-mode-no-tafsir-${verse.chapterNo}:${verse.verseNo}',
+          'ayah-mode-no-tafsir-${verse.chapterNo}:${verse.verseNo}'
+          '${name == null ? '' : '-$tafsirId'}',
         ),
         style: theme.textTheme.bodySmall?.copyWith(color: colors.secondaryText),
       );
-    }
-    return Container(
-      key: ValueKey('ayah-mode-tafsir-${verse.chapterNo}:${verse.verseNo}'),
-      padding: const EdgeInsets.all(TahfeezSpacing.smPlus),
-      decoration: BoxDecoration(
-        color: colors.secondaryText.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(TahfeezRadii.md),
-      ),
-      child: Text(
-        text.text,
-        // Its own language's direction (Al-Muyassar in the English app,
-        // Al-Mukhtasar in the Arabic one).
-        textDirection: rtlLanguages.contains(tafsirId.split('-').first)
-            ? TextDirection.rtl
-            : TextDirection.ltr,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: colors.text,
-          height: 1.6,
+    } else {
+      body = Container(
+        key: ValueKey(
+          'ayah-mode-tafsir-${verse.chapterNo}:${verse.verseNo}'
+          '${name == null ? '' : '-$tafsirId'}',
         ),
-      ),
+        padding: const EdgeInsets.all(TahfeezSpacing.smPlus),
+        decoration: BoxDecoration(
+          color: colors.secondaryText.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(TahfeezRadii.md),
+        ),
+        child: Text(
+          text.text,
+          // Its own language's direction (Al-Muyassar in the English app,
+          // Al-Mukhtasar in the Arabic one).
+          textDirection: direction,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colors.text,
+            height: 1.6,
+          ),
+        ),
+      );
+    }
+    if (name == null) return body;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: TahfeezSpacing.xs,
+      children: [
+        Text(
+          name!,
+          textDirection: direction,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: colors.secondaryText,
+          ),
+        ),
+        body,
+      ],
     );
   }
 }

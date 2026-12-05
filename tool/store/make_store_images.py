@@ -3,7 +3,7 @@
 stores: each on the app's own colours, in a phone outline, under a short
 caption saying what it shows.
 
-  python3 tool/make_store_images.py [screenshots/] [site/images/screens/]
+  python3 tool/store/make_store_images.py [screenshots/] [site/images/screens/]
 
 The screenshots come from integration_test/store_screenshots_test.dart
 (screenshots/shot-NN-name.png). Captions are below, one per shot; a shot
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "screenshots"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "site" / "images" / "screens"
 UI_FONT = ROOT / "assets/fonts/NotoSans-Variable.ttf"
@@ -183,8 +183,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     made = 0
     # The app's own screenshots, and those taken by hand during a real
-    # recitation (tool/store_media/: a script can't recite).
-    shots = sorted([*SRC.glob("shot-*.png"), *(ROOT / "tool/store_media").glob("shot-*.png")])
+    # recitation (tool/store/media/: a script can't recite).
+    shots = sorted([*SRC.glob("shot-*.png"), *(ROOT / "tool/store/media").glob("shot-*.png")])
     for shot in shots:
         name = shot.stem[len("shot-"):]
         if name not in CAPTIONS:

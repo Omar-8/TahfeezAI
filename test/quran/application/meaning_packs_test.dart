@@ -277,7 +277,7 @@ void main() {
         c.read(translationSelectionControllerProvider),
         isNot(contains('fr-noor')),
       );
-      expect(c.read(tafsirSelectionControllerProvider), isNull);
+      expect(c.read(tafsirSelectionControllerProvider), isEmpty);
       expect(store.on[MeaningPackKind.translation], isNot(contains('fr-noor')));
       expect(store.on[MeaningPackKind.tafsir], isNot(contains('fr-mukhtasar')));
     });
@@ -313,7 +313,7 @@ void main() {
       expect(state.failure, isNull, reason: 'no error for want of a network');
       expect(state.missing, contains('translation:fr-noor'));
       expect(c.read(shownTranslationSlugsProvider), ['en-rowwad']);
-      expect(c.read(shownTafsirIdProvider), 'en-mukhtasar');
+      expect(c.read(shownTafsirIdsProvider), ['en-mukhtasar']);
 
       store.offline = false;
       connectivity.changes.add(true);
@@ -322,7 +322,7 @@ void main() {
       expect(c.read(meaningPacksProvider).waitingForNetwork, isFalse);
       expect(c.read(meaningPacksProvider).missing, isEmpty);
       expect(c.read(shownTranslationSlugsProvider), ['fr-noor']);
-      expect(c.read(shownTafsirIdProvider), 'fr-mukhtasar');
+      expect(c.read(shownTafsirIdsProvider), ['fr-mukhtasar']);
     });
 
     test("another failure (a pack not published) is said, with the rest "

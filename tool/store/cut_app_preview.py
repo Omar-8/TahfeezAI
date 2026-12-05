@@ -3,7 +3,7 @@
 (.github/workflows/ios-screenshots.yml) and encodes it as Apple asks:
 30 fps H.264, a silent stereo AAC track, 15–30 s, at [size].
 
-  python3 tool/cut_app_preview.py <recording.mov> <marks.json> <out.mp4> <W:H>
+  python3 tool/store/cut_app_preview.py <recording.mov> <marks.json> <out.mp4> <W:H>
 
 Where the tour is in the recording: the recorder's clock and the test's
 log don't line up (seconds apart, either way), so it is found in the

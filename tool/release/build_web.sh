@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The web app, built for release: tool/build_web.sh [--base-href /path/] [extra flutter args]
+# The web app, built for release: tool/release/build_web.sh [--base-href /path/] [extra flutter args]
 #   - WebAssembly (skwasm, multi-threaded where the page is cross-origin
 #     isolated) with the JavaScript build beside it for browsers without
 #     WasmGC;
@@ -10,7 +10,7 @@
 # Output: build/web (unused files removed). Serve it over HTTPS (or localhost): the microphone and
 # the isolation worker need a secure context.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 flutter build web --release \
   --wasm \
   --no-web-resources-cdn \

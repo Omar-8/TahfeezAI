@@ -9,7 +9,7 @@ Mushaf page/line layout (§4 below) remains genuinely unresolved — `docs/QURAN
 document is kept as-is below for its original research and reasoning; it is no longer the
 authoritative status source for the resources that have since been integrated.
 
-Per `prompts/milestones/MILESTONE_02_QURAN_DATA_ENGINE.md` and `docs/CLEAN_ROOM_RULES.md`, this
+Per `docs/planning/prompts/milestones/MILESTONE_02_QURAN_DATA_ENGINE.md` and `docs/CLEAN_ROOM_RULES.md`, this
 document was originally **planning and license research only**. `QuranApp`'s bundled database has
 **not** been imported, and will not be. A dataset may be integrated only after its specific source
 and terms are recorded in `docs/THIRD_PARTY_RESOURCES.md`.
@@ -169,7 +169,7 @@ legal advice — final integration must re-verify terms at that time, since they
 
 ## 7. Explicitly out of scope for this milestone
 
-Per `prompts/milestones/MILESTONE_02_QURAN_DATA_ENGINE.md`, translations, tafsir, word-by-word
+Per `docs/planning/prompts/milestones/MILESTONE_02_QURAN_DATA_ENGINE.md`, translations, tafsir, word-by-word
 translation content, recitation audio, and reference-content collections (duas, topics, etc.) are
 separate downloadable resources owned by later milestones
 (`docs/ARCHITECTURE.md` §9, `docs/reference/13_TRANSLATION_TAFSIR_SPEC.md`,

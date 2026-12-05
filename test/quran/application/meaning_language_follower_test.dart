@@ -59,7 +59,7 @@ void main() {
     expect(c.read(translationSelectionControllerProvider), ['en-rowwad']);
     await switchTo(c, 'ar');
     expect(c.read(translationSelectionControllerProvider), isEmpty);
-    expect(c.read(tafsirSelectionControllerProvider), 'ar-muyassar');
+    expect(c.read(tafsirSelectionControllerProvider), ['ar-muyassar']);
   });
 
   test('one set to another language stays; the rest follow', () async {
@@ -72,7 +72,7 @@ void main() {
     );
     await switchTo(c, 'tr');
     expect(c.read(translationSelectionControllerProvider), ['ur-junagarhi']);
-    expect(c.read(tafsirSelectionControllerProvider), 'tr-mukhtasar');
+    expect(c.read(tafsirSelectionControllerProvider), ['tr-mukhtasar']);
     expect(c.read(wbwSelectedPackControllerProvider), isNull);
   });
 
@@ -80,7 +80,7 @@ void main() {
     final storage = _Memory({'core.locale': 'ar'});
     final c = await start(storage);
     expect(c.read(translationSelectionControllerProvider), isEmpty);
-    expect(c.read(tafsirSelectionControllerProvider), 'ar-muyassar');
+    expect(c.read(tafsirSelectionControllerProvider), ['ar-muyassar']);
     expect(storage.values[MeaningLanguageFollower.storageKey], 'ar');
   });
 }

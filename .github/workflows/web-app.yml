@@ -1,4 +1,4 @@
-# The web app (tool/build_web.sh), built on request and published under the
+# The web app (tool/release/build_web.sh), built on request and published under the
 # website at /app/: kept as the release "web-app" (web-app.tar.gz), which the
 # website's own deploys include (pages.yml). Run it when a version is
 # released — never on every push, so the site only ever serves a released
@@ -72,7 +72,7 @@ jobs:
           bash tool/quran_engine/fetch_web_runtime.sh
 
       - name: Build
-        run: tool/build_web.sh --base-href /TahfeezAI/app/
+        run: tool/release/build_web.sh --base-href /TahfeezAI/app/
 
       - name: Keep it (release "web-app")
         env:

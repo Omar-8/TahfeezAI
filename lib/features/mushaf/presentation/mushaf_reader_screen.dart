@@ -8,7 +8,9 @@ import 'mushaf_zen_mode.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../quran/application/recent_quran_location.dart';
 import '../../../quran/domain/models/quran_location.dart';
+import '../../recitation/application/recitation_auto_pause.dart';
 import '../../recitation/presentation/recitation_controls.dart';
 import '../application/mushaf_appearance_controller.dart';
 import '../application/mushaf_page_providers.dart';
@@ -53,6 +55,19 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
     super.initState();
     _target;
     _reading;
+    // Opened straight on a page (the khatmah, a bookmark…): Home's
+    // "Continue Reading" picks up here too.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _recordPage(_currentPageNumber);
+    });
+  }
+
+  /// [pageNumber] as the last place read (unless it already is).
+  void _recordPage(int pageNumber) {
+    final location = QuranLocation.page(widget.mushafId, pageNumber);
+    final recent = ref.read(recentQuranLocationControllerProvider.notifier);
+    if (ref.read(recentQuranLocationControllerProvider) == location) return;
+    recent.record(location);
   }
 
   @override
@@ -71,6 +86,8 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
   Widget build(BuildContext context) {
     // The khatmah counts the pages read here.
     ref.watch(khatmahProvider.select((_) => 0));
+    // A recitation pauses while a sheet, menu or the guide is over the page.
+    ref.watch(recitationAutoPauseProvider);
     final colors = ref.watch(mushafAppearanceControllerProvider).colors;
     final mushafAsync = ref.watch(mushafByIdProvider(widget.mushafId));
 
@@ -116,8 +133,10 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 mushafId: mushaf.id,
                 pageCount: mushaf.pageCount,
                 initialPageNumber: widget.initialPageNumber,
-                onPageChanged: (pageNumber) =>
-                    setState(() => _currentPageNumber = pageNumber),
+                onPageChanged: (pageNumber) {
+                  setState(() => _currentPageNumber = pageNumber);
+                  _recordPage(pageNumber);
+                },
               );
             },
             loading: () => TahfeezPageSkeleton(

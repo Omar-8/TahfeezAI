@@ -7,16 +7,16 @@
 # 30 MB each until the process ends — a single run grew past 13 GB and the
 # out-of-memory killer took the desktop session with it (2026-10-13).
 #
-#   tool/test_responsive_all.sh            # all shards
-#   SHARDS=80 MEMORY=4G tool/test_responsive_all.sh
+#   tool/test/test_responsive_all.sh            # all shards
+#   SHARDS=80 MEMORY=4G tool/test/test_responsive_all.sh
 #   (80 shards and 4G since 2026-11-01: with 25 languages the last of
 #   60 shards outgrew even 4G)
-#   FROM=12 tool/test_responsive_all.sh    # resume at shard 12
-#   NAME='regex' tool/test_responsive_all.sh  # only the runs it names
+#   FROM=12 tool/test/test_responsive_all.sh    # resume at shard 12
+#   NAME='regex' tool/test/test_responsive_all.sh  # only the runs it names
 #   (flutter test --name), e.g. the screens a release changed
 set -u
 NAME=${NAME:-}
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 TEST=${TEST:-test/app/responsive_reader_test.dart}
 SHARDS=${SHARDS:-80}

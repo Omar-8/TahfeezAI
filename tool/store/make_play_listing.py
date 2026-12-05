@@ -4,7 +4,7 @@ screenshots (site/images/screens, framed by make_store_images.py) as PNG,
 the 512 px icon as 32-bit PNG, and a 1024 x 500 feature graphic in the
 app's colours.
 
-  python3 tool/make_play_listing.py   # -> store/play/graphics/
+  python3 tool/store/make_play_listing.py   # -> store/play/graphics/
 
 The listing text is beside it (store/play/listings/<language>/).
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SCREENS = ROOT / "site/images/screens"
 OUT = ROOT / "store/play/graphics"
 UI_FONT = ROOT / "assets/fonts/NotoSans-Variable.ttf"

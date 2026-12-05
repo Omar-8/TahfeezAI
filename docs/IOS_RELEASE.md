@@ -112,7 +112,7 @@ base64 -w0 AuthKey_<KEY ID>.p8 | gh secret set ASC_KEY_P8_BASE64 -R Omar-8/Tahfe
      `ipad.mp4` (1200 x 1600), a ~27 s tour (`app_preview_test.dart`).
    Recitation shots can be added later from the iPhone itself.
    The product page's header and search-results images:
-   `python3 tool/make_app_store_header.py` → `store/app_store/graphics/`.
+   `python3 tool/store/make_app_store_header.py` → `store/app_store/graphics/`.
 4. The listing: description and keywords (the Play texts, `store/play/`),
    the privacy policy URL (the site's `#privacy`), App Privacy: **Data Not
    Collected**, age rating, category Reference or Education, price Free.

@@ -13,6 +13,8 @@ import 'package:tahfeez_ai/features/mushaf/application/reader_mode.dart';
 import 'package:tahfeez_ai/features/mushaf/presentation/ayah_view_parts.dart';
 import 'package:tahfeez_ai/features/mushaf/presentation/mushaf_ayah_sheet.dart';
 import 'package:tahfeez_ai/quran/application/ayah_reading_extras.dart';
+import 'package:tahfeez_ai/core/downloads/resource_download_status.dart';
+import 'package:tahfeez_ai/quran/application/tafsir_library_controller.dart';
 import 'package:tahfeez_ai/quran/application/tafsir_selection_controller.dart';
 import 'package:tahfeez_ai/quran/application/tafsir_verse_text.dart';
 import 'package:tahfeez_ai/quran/domain/models/ayah_models.dart';
@@ -46,6 +48,7 @@ void main() {
       showTafsir: true,
     ),
     String? tafsirId = 'ar-muyassar',
+    List<String>? tafsirIds,
     List<SimilarAyah> similar = const [],
     Map<int, List<TopicRef>> topics = const {},
   }) => ProviderScope(
@@ -55,7 +58,9 @@ void main() {
       topicsByAyahProvider.overrideWithValue(topics),
       ayahLookAlikesProvider.overrideWith((ref, _) => similar),
       ayahViewPreferencesProvider.overrideWithBuild((ref, _) => view),
-      tafsirSelectionControllerProvider.overrideWithBuild((ref, _) => tafsirId),
+      tafsirSelectionControllerProvider.overrideWithBuild(
+        (ref, _) => tafsirIds ?? [?tafsirId],
+      ),
       ayahCanonicalWordsProvider.overrideWith(
         (ref, ayahId) async => [
           for (var i = 0; i < words.length; i++)
@@ -88,13 +93,21 @@ void main() {
         },
       ),
       tafsirVerseTextProvider.overrideWith(
-        (ref, _) async => const TafsirVerseText(
-          tafsirId: 'ar-muyassar',
-          chapterNo: 112,
-          verseNo: 1,
-          text: 'قل -أيها الرسول-: هو الله المتفرد بالألوهية.',
-        ),
+        (ref, args) async => args.tafsirId == 'en-mukhtasar'
+            ? const TafsirVerseText(
+                tafsirId: 'en-mukhtasar',
+                chapterNo: 112,
+                verseNo: 1,
+                text: 'Say, O Messenger: He is Allah, the One.',
+              )
+            : const TafsirVerseText(
+                tafsirId: 'ar-muyassar',
+                chapterNo: 112,
+                verseNo: 1,
+                text: 'قل -أيها الرسول-: هو الله المتفرد بالألوهية.',
+              ),
       ),
+      tafsirLibraryControllerProvider.overrideWith(_Library.new),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -193,6 +206,29 @@ void main() {
     expect(find.byKey(const ValueKey('ayah-topics')), findsNothing);
   });
 
+  testWidgets('several tafsirs: each one\'s note, headed by its name '
+      '(owner, 2026-12-05)', (tester) async {
+    await open(tester, app(tafsirIds: ['en-mukhtasar', 'ar-muyassar']));
+    final mukhtasar = find.text('Say, O Messenger: He is Allah, the One.');
+    final muyassar = find.text('قل -أيها الرسول-: هو الله المتفرد بالألوهية.');
+    expect(mukhtasar, findsOneWidget);
+    expect(muyassar, findsOneWidget);
+    // In the order chosen.
+    expect(
+      tester.getTopLeft(mukhtasar).dy,
+      lessThan(tester.getTopLeft(muyassar).dy),
+    );
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text(l10n.tafsirMukhtasar), findsOneWidget);
+    expect(find.text(l10n.tafsirMuyassar), findsOneWidget);
+  });
+
+  testWidgets('one tafsir: no name over it', (tester) async {
+    await open(tester, app());
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text(l10n.tafsirMuyassar), findsNothing);
+  });
+
   testWidgets('no tafsir chosen: where to choose one', (tester) async {
     await open(tester, app(tafsirId: null));
     expect(
@@ -230,4 +266,28 @@ void main() {
     await open(tester, app());
     expect(find.byKey(const ValueKey('similar-ayahs')), findsNothing);
   });
+}
+
+/// The two tafsirs on the device.
+class _Library extends TafsirLibraryController {
+  @override
+  Future<List<TafsirStatus>> build() async => [
+    for (final (id, language) in [
+      ('ar-muyassar', 'ar'),
+      ('en-mukhtasar', 'en'),
+    ])
+      (
+        work: TafsirWork(
+          id: id,
+          displayName: id,
+          languageCode: language,
+          author: '',
+          version: 1,
+          source: '',
+          license: '',
+          checksum: '',
+        ),
+        state: ResourceDownloadState.completed,
+      ),
+  ];
 }

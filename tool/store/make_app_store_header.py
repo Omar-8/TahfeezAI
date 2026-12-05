@@ -6,10 +6,10 @@ version → Header and Search Results):
                       text (the store sets the icon and name over it)
 - search_results.png  3840 x 2560 (3:2): a short line over the same screens
 
-  python3 tool/make_app_store_header.py   # -> store/app_store/graphics/
+  python3 tool/store/make_app_store_header.py   # -> store/app_store/graphics/
 
 On the app's emerald, under a faint eight-pointed star lattice. The
-screens are the app's own (screenshots/, tool/store_media/), their empty
+screens are the app's own (screenshots/, tool/store/media/), their empty
 status-bar strip cut off. No transparency (the store refuses it).
 """
 import math
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "store/app_store/graphics"
 UI_FONT = ROOT / "assets/fonts/NotoSans-Variable.ttf"
 
@@ -30,7 +30,7 @@ GOLD = (183, 154, 91)
 # Left, centre (in front), right.
 SCREENS = [
     ROOT / "screenshots/shot-02-mushaf-light.png",
-    ROOT / "tool/store_media/shot-05b-recite-marks-dark.png",
+    ROOT / "tool/store/media/shot-05b-recite-marks-dark.png",
     ROOT / "screenshots/shot-04-ayah-mode-light.png",
 ]
 STATUS_STRIP = 96  # the screenshots' empty top, in their pixels

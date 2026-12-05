@@ -181,6 +181,138 @@ void main() {
     );
   });
 
+  group('a stop at any word, however short (owner, 2026-12-05)', () {
+    // 3:38 «رَبَّهُۥ ۖ قَالَ»: stopped after «رَبَّهُۥ», its damma and ṣila
+    // not said — the owner's quick stop showed two silent frames.
+    final expected = reference.words(3038, 3, 4);
+    final units = {for (final t in expected) t.unit};
+    final pauses = {
+      for (final e in reference.pauseForms(3038).entries)
+        if (units.contains(e.key)) e.key: e.value,
+    };
+    // The two sounds its stop form drops: the damma and the ṣila.
+    final damma = expected.lastIndexWhere((t) => t.word.wordIndex == 3) - 1;
+    final qaf = expected.indexWhere((t) => t.word.wordIndex == 4);
+    // «رَبَّهْ» then «قَالَ»: the damma and the ṣila «ۥ» left out.
+    List<int> stopped() => [
+      for (var k = 0; k < expected.length; k++)
+        if (k < damma || k >= qaf) expected[k].token,
+    ];
+    List<PhonemeVerdict> verify(AcousticFrames frames) =>
+        verifier.verify(frames, expected, pauses: pauses);
+    List<PhonemeVerdict> mistakesOf(List<PhonemeVerdict> vs, int word) => [
+      for (final v in vs)
+        if (v.type.isError && v.token.word.wordIndex == word) v,
+    ];
+
+    test('two silent frames after it: a stop, its last vowel not said', () {
+      // clearFrames leaves a blank after each sound; one more: two.
+      final frames = clearFrames(stopped(), pauseAfter: damma, pauseFrames: 1);
+      expect(mistakesOf(verify(frames), 3), isEmpty);
+    });
+
+    test('said on with no silence: the dropped vowel is a mistake', () {
+      final vs = verify(clearFrames(stopped()));
+      expect(
+        mistakesOf(vs, 3).map((v) => v.type),
+        contains(RecitationErrorType.missingVowel),
+      );
+    });
+
+    test('a blank the model is unsure of is not silence', () {
+      final frames = clearFrames(stopped(), pauseAfter: damma, pauseFrames: 1);
+      // The two blanks after «ه» at 80%: the gap between two sounds said
+      // in flow, not a stop.
+      final h = 1 + (damma - 1) * 3; // «ه»'s first frame
+      for (final f in [h + 2, h + 3]) {
+        for (var c = 0; c < frames.classes; c++) {
+          frames.logProbs[f * frames.classes + c] = c == ctcBlank
+              ? log(0.8)
+              : c == phoneticClassOf('ا')
+              ? log(0.2)
+              : -20;
+        }
+      }
+      expect(
+        mistakesOf(verify(frames), 3).map((v) => v.type),
+        contains(RecitationErrorType.missingVowel),
+      );
+    });
+
+    test('the vowel said before the stop: still correct', () {
+      final said = [for (final t in expected) t.token];
+      final frames = clearFrames(said, pauseAfter: qaf, pauseFrames: 1);
+      expect(mistakesOf(verify(frames), 3), isEmpty);
+    });
+
+    test('another vowel said before the stop: still a mistake', () {
+      final said = [
+        for (var k = 0; k < expected.length; k++)
+          k == damma ? phoneticClassOf('ِ') : expected[k].token,
+      ];
+      final frames = clearFrames(said, pauseAfter: qaf, pauseFrames: 1);
+      expect(mistakesOf(verify(frames), 3), isNotEmpty);
+    });
+  });
+
+  test('a last fatha heard as a damma before ب م و: the lips closing for the '
+      'next word (owner, 2026-12-05)', () {
+    // 3:21 «إِنَّ ٱلَّذِينَ يَكْفُرُونَ بِـَٔايَـٰتِ ٱللَّهِ …»
+    final ts = reference.ayah(3021);
+    int lastVowel(int word) => ts.lastIndexWhere(
+      (t) => t.word.wordIndex == word && t.kind == PhoneticTokenKind.vowel,
+    );
+    SoundGroup? heard(int k, String vowel) => SoundGroup.of(
+      ts,
+      k,
+      RecitationErrorType.wrongVowel,
+      phoneticClassOf(vowel),
+    );
+    // «يَكْفُرُونَ» before «بِـَٔايَـٰتِ».
+    expect(ts[lastVowel(2)].symbol, 'َ');
+    expect(heard(lastVowel(2), 'ُ'), SoundGroup.fathaBeforeLip);
+    // Heard as a kasra: a case ending still.
+    expect(heard(lastVowel(2), 'ِ'), SoundGroup.wordFinalVowel);
+    // «ٱلَّذِينَ» before «يَكْفُرُونَ»: no lip sound next.
+    expect(heard(lastVowel(1), 'ُ'), SoundGroup.wordFinalVowel);
+  });
+
+  test('a fatha beside a heavy letter heard as a damma: its own group '
+      '(owner, 2026-12-05)', () {
+    SoundGroup? heard(List<PhoneticToken> ts, int k) => SoundGroup.of(
+      ts,
+      k,
+      RecitationErrorType.wrongVowel,
+      phoneticClassOf('ُ'),
+    );
+    int lastFatha(List<PhoneticToken> ts, int word) =>
+        ts.lastIndexWhere((t) => t.word.wordIndex == word && t.symbol == 'َ');
+    // 3:61 «لَّعْنَتَ ٱللَّهِ»: before Allah's lām.
+    final a61 = reference.ayah(3061);
+    expect(heard(a61, lastFatha(a61, 21)), SoundGroup.fathaHeavy);
+    // 3:77 «يَوْمَ ٱلْقِيَامَةِ»: the article's lām passed over to «ق».
+    final a77 = reference.ayah(3077);
+    expect(heard(a77, lastFatha(a77, 20)), SoundGroup.fathaHeavy);
+    // 3:75 «عَلَى ٱللَّهِ» with the wasl hamza said (a stop between them).
+    final a75 = reference.ayah(3075);
+    final k75 = lastFatha(a75, 31);
+    final allah = a75.indexWhere((t) => t.word.wordIndex == 32);
+    final hamza = PhoneticToken(
+      token: phoneticClassOf('ء'),
+      kind: PhoneticTokenKind.consonant,
+      unit: a75[allah].unit,
+      word: a75[allah].word,
+      letter: 0,
+      sourceChar: 'ٱ',
+    );
+    final withHamza = [...a75.sublist(0, allah), hamza, ...a75.sublist(allah)];
+    expect(heard(withHamza, k75), SoundGroup.fathaHeavy);
+    // 2:2 «ذَٰلِكَ ٱلْكِتَٰبُ»: the article then a light «ك» — a case
+    // ending still.
+    final a2 = reference.ayah(2002);
+    expect(heard(a2, lastFatha(a2, 0)), SoundGroup.wordFinalVowel);
+  });
+
   test('a doubled mīm across words said single is idghām into mīm; within '
       'a word a plain shadda', () {
     // The doubled letter said once: its shadda missing.

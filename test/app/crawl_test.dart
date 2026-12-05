@@ -13,7 +13,7 @@ import '../test_helpers/real_app.dart';
 ///
 /// What only a device has (the microphone, files, links, sharing, sound)
 /// answers "not here" and is let through. Skipped on ordinary test runs;
-/// run with `tool/test_crawl.sh` — in shards, under a memory cap (each start
+/// run with `tool/test/test_crawl.sh` — in shards, under a memory cap (each start
 /// keeps some memory until the process ends).
 void main() {
   final crawl = Platform.environment['TAHFEEZ_CRAWL'] == '1';

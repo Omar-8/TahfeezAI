@@ -287,11 +287,22 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('app-menu')).first);
     await tester.pumpAndSettle();
+    // (Further down the menu: scrolled to.)
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      120,
+      scrollable: find
+          .ancestor(
+            of: find.byKey(const ValueKey('menu-qibla')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('الإعدادات'), findsOneWidget);
     // The menu slides in from the right.
     expect(
       tester.getRect(find.byKey(const ValueKey('app-menu-drawer'))).right,
-      390,
+      closeTo(390, 0.01),
     );
     await tester.tapAt(const Offset(20, 400));
     await tester.pumpAndSettle();

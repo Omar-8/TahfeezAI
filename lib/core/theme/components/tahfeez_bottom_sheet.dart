@@ -36,7 +36,21 @@ class TahfeezModalSheetActivity {
     return closedAt != null && DateTime.now().difference(closedAt) < _cooldown;
   }
 
-  static void _opened() => _openCount++;
+  static void _opened() {
+    _openCount++;
+    openCount.value = _openCount;
+  }
+
+  /// How many sheets, dialogs, menus and drawers are open now — to listen
+  /// to (a recitation pauses while any is up).
+  static final openCount = ValueNotifier<int>(0);
+
+  /// Something over the page that is not a route (the app menu's drawer):
+  /// counted while it is open — call [overlayClosed] once when it goes.
+  static void overlayOpened() => _opened();
+
+  /// See [overlayOpened].
+  static void overlayClosed() => _closed();
 
   /// The places on screen covered by [CanvasClickShield]s (the guide's
   /// card, a word's pill): a click there is theirs, not the page's under
@@ -54,6 +68,7 @@ class TahfeezModalSheetActivity {
   static void _closed() {
     _openCount = _openCount > 0 ? _openCount - 1 : 0;
     _lastClosedAt = DateTime.now();
+    openCount.value = _openCount;
   }
 }
 

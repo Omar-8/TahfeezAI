@@ -33,7 +33,8 @@ class RecentQuranLocationController extends _$RecentQuranLocationController {
         .getString(_recentQuranLocationPrefKey);
     if (stored == null) return;
     final location = quranLocationFromPath(stored);
-    if (location != null) {
+    // A place recorded while this was read back is newer: kept.
+    if (location != null && state == null) {
       state = location;
     }
   }

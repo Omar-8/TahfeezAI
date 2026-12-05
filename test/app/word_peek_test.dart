@@ -260,7 +260,10 @@ void main() {
       await RealApp.quit(tester);
     });
 
-    testWidgets("a word on the page's first line: below it", (tester) async {
+    testWidgets("a word on the page's first line: above it still, over the "
+        'bar (owner, 2026-12-04: below, it hid the line read next)', (
+      tester,
+    ) async {
       final container = await RealApp.launch(tester, route: '/quran/surah/1');
       // The Mushaf's top on screen: the word's line right under it.
       final top = tester
@@ -276,7 +279,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
       final r = pill(tester);
-      expect(r.top, moreOrLessEquals(box.bottom + 6, epsilon: 0.5));
+      expect(r.bottom, moreOrLessEquals(box.top - 6, epsilon: 0.5));
+      expect(r.top, lessThan(top), reason: 'over the bar above the page');
       await RealApp.quit(tester);
     });
 

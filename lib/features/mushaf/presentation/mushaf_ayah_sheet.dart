@@ -225,7 +225,7 @@ class _AyahDetailSheetBody extends ConsumerWidget {
         ? ref.watch(ayahWordMeaningsProvider(ayahId)).value ?? const {}
         : const <int, String>{};
     final books = ref.watch(activeTranslationBooksProvider).value;
-    final tafsirId = ref.watch(shownTafsirIdProvider);
+    final tafsirIds = ref.watch(shownTafsirIdsProvider);
     // The sheet's own colours (it sits on the app's surface, not the page).
     final colors = MushafAppearanceColors(
       background: scheme.surface,
@@ -338,7 +338,7 @@ class _AyahDetailSheetBody extends ConsumerWidget {
                   else
                     AyahTranslations(ayahId: ayahId, colors: colors),
                 if (view.showTafsir)
-                  if (tafsirId == null)
+                  if (tafsirIds.isEmpty)
                     _ChooseInSettings(l10n.ayahSheetNoTafsir)
                   else
                     AyahTafsir(

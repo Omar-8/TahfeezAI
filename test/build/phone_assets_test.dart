@@ -63,7 +63,7 @@ void main() {
     expect(pubspec, contains('- assets/quran/quran_engine/page_groups/'));
     expect(pubspec, contains('- assets/quran/quran_engine/page_groups.json'));
     expect(
-      File('tool/build_web.sh').readAsStringSync(),
+      File('tool/release/build_web.sh').readAsStringSync(),
       contains('build/web/assets/assets/quran/quran_engine/page_groups '),
     );
   });

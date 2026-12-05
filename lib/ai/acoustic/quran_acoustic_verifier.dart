@@ -102,6 +102,22 @@ enum SoundGroup {
   /// inside a word.
   wordFinalVowel,
 
+  /// A word's last fatha heard as a damma when the next word begins with a
+  /// lip sound (ب م و): the lips already closing or rounding for it colour
+  /// the short vowel like a damma (the owner's «يَكْفُرُونَ بِـَٔايَـٰتِ» and
+  /// «ذَٰلِكَ بِأَنَّهُمْ», 3:21 and 3:24, said right, heard -u at 5.6 / 3.6;
+  /// 2026-12-05). Judged more strictly than [wordFinalVowel].
+  fathaBeforeLip,
+
+  /// A fatha heard as a damma beside a heavy sound: on a heavy letter
+  /// (خ ص ض غ ط ق ظ ر), or before one, or before the heavy lām of «ٱللَّه»
+  /// — said rightly, a heavy fatha is dark, near an «o», and the model
+  /// hears a damma (the owner's «لَّعْنَتَ ٱللَّهِ», «عِندَ رَبِّكُمْ»,
+  /// «يَوْمَ ٱلْقِيَـٰمَةِ», «يُنظَرُونَ», 3:61–3:91, said right; 2026-12-05).
+  /// Judged as a vowel inside a word is (not with a case ending's lower
+  /// margin).
+  fathaHeavy,
+
   /// A word's last vowel after a qalqala letter heard as a stop on the
   /// letter (its echo) though the next word follows at once.
   stopInFlow;
@@ -124,11 +140,27 @@ enum SoundGroup {
       case RecitationErrorType.missingVowel:
         return t.unitFinalVowel ? finalVowel : reducedVowel;
       case RecitationErrorType.wrongVowel:
+        final dark =
+            t.symbol == 'َ' &&
+            heard == phoneticClassOf('ُ') &&
+            _besideHeavy(ts, k);
         for (var j = k + 1; j < ts.length; j++) {
-          if (ts[j].word != t.word) return wordFinalVowel;
-          if (ts[j].kind != PhoneticTokenKind.marker) return null;
+          if (ts[j].word != t.word) {
+            final lip =
+                t.symbol == 'َ' &&
+                heard == phoneticClassOf('ُ') &&
+                'بمو'.contains(ts[j].symbol);
+            return lip
+                ? fathaBeforeLip
+                : dark
+                ? fathaHeavy
+                : wordFinalVowel;
+          }
+          if (ts[j].kind != PhoneticTokenKind.marker) {
+            return dark ? fathaHeavy : null;
+          }
         }
-        return wordFinalVowel;
+        return dark ? fathaHeavy : wordFinalVowel;
       case RecitationErrorType.wrongLetter when heard != null:
         final a = t.symbol, b = quranPhoneticVocabulary[heard];
         if ('ں۾'.contains(a) && 'نم'.contains(b)) return hiddenNasal;
@@ -152,6 +184,38 @@ enum SoundGroup {
       default:
         return null;
     }
+  }
+
+  static const _heavy = 'خصضغطقظر';
+
+  /// The vowel [ts]`[k]` on a heavy letter, or followed by one (the next
+  /// letter, a long vowel or markers between), or by the lām of «ٱللَّه»
+  /// («للَاه»: heavy after a fatha); a hamzat al-wasl and the article's
+  /// silent lām passed over.
+  static bool _besideHeavy(List<PhoneticToken> ts, int k) {
+    if (k > 0 && _heavy.contains(ts[k - 1].symbol)) return true;
+    for (var j = k + 1; j < ts.length; j++) {
+      if (ts[j].kind != PhoneticTokenKind.consonant) continue;
+      // The hamzat al-wasl of «ٱ» (silent in flow, an optional token).
+      if (ts[j].sourceChar == 'ٱ') continue;
+      if (_heavy.contains(ts[j].symbol)) return true;
+      // The article's silent lām («ٱلْقِيَامَة»): the heavy letter after.
+      if (ts[j].symbol == 'ل' &&
+          ts[j].letter == 1 &&
+          j + 1 < ts.length &&
+          ts[j + 1].word == ts[j].word &&
+          ts[j + 1].kind == PhoneticTokenKind.consonant &&
+          ts[j + 1].symbol != 'ل') {
+        continue;
+      }
+      String at(int i) => i < ts.length ? ts[i].symbol : '';
+      return at(j) == 'ل' &&
+          at(j + 1) == 'ل' &&
+          at(j + 2) == 'َ' &&
+          at(j + 3) == 'ا' &&
+          at(j + 4) == 'ه';
+    }
+    return false;
   }
 
   /// [ts]`[k]` the doubled lām of «ٱلَّذِى» / «ٱلَّذِينَ»: «ل» «ل», a vowel,
@@ -519,7 +583,10 @@ class QuranAcousticVerifier {
     for (var i = 0; i + 1 < aligned.length; i++) {
       final a = aligned[i], b = aligned[i + 1];
       final gap = first[b]! - last[a]! - 1;
-      if (gap >= thresholds.pauseFrames) pauseAfter.add(a);
+      if (gap >= thresholds.pauseFrames ||
+          _shortStop(frames, expected, spans, a, first[b]!, pauses[a])) {
+        pauseAfter.add(a);
+      }
       if (gap >= stopFrames) stopAfter.add(a);
     }
     if (aligned.isNotEmpty && !openEnd) {
@@ -828,6 +895,59 @@ class QuranAcousticVerifier {
     return lo == null ? null : (lo, hi!);
   }
 
+  /// The fewest silent frames after a unit's last sound said at a stop (its
+  /// waqf form) that make a stop there (80 ms; [AcousticThresholds.pauseFrames]
+  /// counts from the end of the vowel that is dropped at the stop).
+  static const shortStopFrames = 2;
+
+  /// log(0.95): a frame the model hears as silence for a short stop.
+  static const _silentLogP = -0.0513;
+
+  /// Whether unit [u] may end at a short stop before frame [next] (the next
+  /// unit's start): a reciter may stop at any word (owner, 2026-12-05), and
+  /// a quick stop there leaves few silent frames — the next word's first
+  /// sound heard early, the last one said («رَبَّهُۥ ۖ قَالَ», 3:38: «ه»,
+  /// two blank frames, «ق»). Measured from the end of the last sound its
+  /// waqf form keeps, none of the dropped sounds heard. The stop form is then a
+  /// candidate the audio decides on, not a verdict: a vowel said in flow
+  /// still fits the full form better.
+  bool _shortStop(
+    AcousticFrames frames,
+    List<PhoneticToken> expected,
+    List<FrameSpan?> spans,
+    int u,
+    int next,
+    PauseForms? forms,
+  ) {
+    final waqf = forms?.waqf;
+    if (waqf == null) return false;
+    final ks = [
+      for (var k = 0; k < expected.length; k++)
+        if (expected[k].unit == u) k,
+    ];
+    final kept = ks.length - waqf.$1 - 1;
+    if (kept < 0) return false;
+    final keptEnd = spans[ks[kept]]?.end;
+    if (keptEnd == null) return false;
+    // The sounds the stop drops (the last vowel, a ṣila) never the likeliest
+    // there (the alignment may hand them a neighbour's frame), and the blank
+    // all but certain in at least [shortStopFrames] frames: silence, not the
+    // blank between two sounds said in flow (on learners' and reciters'
+    // fluent clips two blank frames came up 163 times, two at 95% 17; the
+    // owner's stops 97-98%).
+    final dropped = {for (final k in ks.skip(kept + 1)) expected[k].token};
+    var silent = 0;
+    for (var f = keptEnd + 1; f < next; f++) {
+      var best = ctcBlank;
+      for (var c = 1; c < frames.classes; c++) {
+        if (frames.at(f, c) > frames.at(f, best)) best = c;
+      }
+      if (dropped.contains(best)) return false;
+      if (frames.at(f, ctcBlank) >= _silentLogP) silent++;
+    }
+    return silent >= shortStopFrames;
+  }
+
   /// A stop inside a sound unit: at least this many silent frames (320 ms;
   /// a reciter's stop is longer than the 160 ms that separates units, and
   /// shorter gaps inside a joined unit are too often just the audio).
@@ -840,18 +960,18 @@ class QuranAcousticVerifier {
       pauseBetween(frames, from, to);
 
   /// Whether the reciter stopped between frames [from] and [to] (as
-  /// [_pauseWithin]): e.g. between two ayahs, said joined or not.
-  bool pauseBetween(AcousticFrames frames, int from, int to) {
-    var run = 0;
+  /// [_pauseWithin]): e.g. between two ayahs, said joined or not. [run]:
+  /// the silent frames in a row needed, if not a stop's.
+  bool pauseBetween(AcousticFrames frames, int from, int to, {int? run}) {
+    final need = run ?? math.max(thresholds.pauseFrames, stopInsideFrames);
+    var silent = 0;
     for (var f = from + 1; f < to; f++) {
       var blank = true;
       for (var c = 1; c < frames.classes && blank; c++) {
         if (frames.at(f, c) > frames.at(f, ctcBlank)) blank = false;
       }
-      run = blank ? run + 1 : 0;
-      if (run >= math.max(thresholds.pauseFrames, stopInsideFrames)) {
-        return true;
-      }
+      silent = blank ? silent + 1 : 0;
+      if (silent >= need) return true;
     }
     return false;
   }

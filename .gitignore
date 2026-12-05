@@ -176,16 +176,12 @@ assets/models/*
 !assets/models/.gitkeep
 
 # Planning and working notes: kept locally, not published.
-/00_START_HERE.md
 /CLAUDE.md
-/MASTER_MILESTONE_PROMPTS.md
-/MILESTONES_OVERVIEW.md
-/prompts/
+/docs/planning/
 /docs/reference/
 
 # Kept here, never committed: Apple signing (private key, certificate,
 # profile, API key), the Google Play API key and the App Store / layout media made for upload.
 /ios-signing/
 /play-signing/
-/TahfeezAI-AppStore/
-/TahfeezAI-iPad-layout/
+/store/app_store/legacy/

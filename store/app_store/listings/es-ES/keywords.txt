@@ -1,1 +1,1 @@
-hifz,tajweed,mushaf,quran,recitacion,islam,musulman,tafsir,sura,aleya,recitador,arabe,juz,hafiz
+hifz,tajweed,mushaf,quran,islam,musulman,tafsir,sura,juz,oracion,horarios,qibla,adhan,dua,azkar

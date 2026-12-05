@@ -80,6 +80,10 @@ class _ZenModeLayerState extends ConsumerState<ZenModeLayer> {
   Timer? _fade;
   var _faded = false;
 
+  /// The Mushaf kept across focus mode's switch (it moves into the Stack
+  /// below): rebuilt afresh, its pager went back to the page first opened.
+  final _childKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -135,7 +139,8 @@ class _ZenModeLayerState extends ConsumerState<ZenModeLayer> {
       if (on) _showPill();
     });
     final zen = ref.watch(mushafZenModeProvider);
-    if (!zen) return widget.child;
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
+    if (!zen) return child;
     final l10n = AppLocalizations.of(context);
     final colors = widget.colors;
     return PopScope(
@@ -145,7 +150,7 @@ class _ZenModeLayerState extends ConsumerState<ZenModeLayer> {
       },
       child: Stack(
         children: [
-          SafeArea(bottom: false, child: widget.child),
+          SafeArea(bottom: false, child: child),
           Positioned(
             top: 0,
             left: 0,

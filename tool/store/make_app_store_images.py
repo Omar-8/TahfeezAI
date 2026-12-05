@@ -10,10 +10,10 @@ screenshots the store screenshot test took on simulators
 - duo-inner    2007 x 2853  (iPhone Duo, optional until April 2027)
 - duo-outer    1398 x 2034
 
-  python3 tool/make_app_store_images.py [screenshots/] [store/app_store/screenshots/]
+  python3 tool/store/make_app_store_images.py [screenshots/] [store/app_store/screenshots/]
 
 Only shots taken on iOS: the Play listing's recitation shots were taken by
-hand on Android (tool/store_media/), whose status bar the App Store does not
+hand on Android (tool/store/media/), whose status bar the App Store does not
 allow. Captions are the Play listing's, in each language; English has a few
 more shots.
 """
@@ -24,7 +24,7 @@ import make_play_localized as mpl
 import make_store_images as msi
 from make_play_listing import PHONE
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "screenshots"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "store/app_store/screenshots"
 
@@ -39,7 +39,7 @@ DEVICES = {
 }
 
 # The Play listing's shots that iOS takes too (its captions in each language).
-SHARED = [name for name in PHONE if not (ROOT / "tool/store_media" / f"shot-{name}.png").exists()]
+SHARED = [name for name in PHONE if not (ROOT / "tool/store/media" / f"shot-{name}.png").exists()]
 
 # English only: more of the app (make_store_images.py's captions).
 ENGLISH_MORE = [

@@ -40,11 +40,9 @@ void main() {
           ],
         );
         addTearDown(container.dispose);
-        expect(
-          container.read(tafsirSelectionControllerProvider),
+        expect(container.read(tafsirSelectionControllerProvider), [
           id,
-          reason: language,
-        );
+        ], reason: language);
       }
     });
 
@@ -70,10 +68,10 @@ void main() {
       );
 
       await notifier.select('en-a');
-      expect(container.read(tafsirSelectionControllerProvider), 'en-a');
+      expect(container.read(tafsirSelectionControllerProvider), ['en-a']);
 
       await notifier.select(null);
-      expect(container.read(tafsirSelectionControllerProvider), isNull);
+      expect(container.read(tafsirSelectionControllerProvider), isEmpty);
     });
 
     test('persists the selected tafsir id', () async {
@@ -87,6 +85,62 @@ void main() {
           .read(browserStorageProvider)
           .getString('tafsir.active_id');
       expect(stored, 'en-a');
+    });
+
+    test('several tafsirs, in the order ticked; one unticked leaves the '
+        'rest (owner, 2026-12-05)', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(
+        tafsirSelectionControllerProvider.notifier,
+      );
+      await notifier.select(null);
+      await notifier.toggle('ar-muyassar');
+      await notifier.toggle('en-mukhtasar');
+      await notifier.toggle('ar-siraj');
+      expect(container.read(tafsirSelectionControllerProvider), [
+        'ar-muyassar',
+        'en-mukhtasar',
+        'ar-siraj',
+      ]);
+      await notifier.toggle('en-mukhtasar');
+      expect(container.read(tafsirSelectionControllerProvider), [
+        'ar-muyassar',
+        'ar-siraj',
+      ]);
+      expect(
+        await container
+            .read(browserStorageProvider)
+            .getString('tafsir.active_id'),
+        'ar-muyassar,ar-siraj',
+      );
+      await notifier.remove('ar-muyassar');
+      expect(container.read(tafsirSelectionControllerProvider), ['ar-siraj']);
+    });
+
+    test('the one tafsir stored before is read back as a list of one, and '
+        'several follow a language change together', () async {
+      final setup = ProviderContainer();
+      await setup
+          .read(browserStorageProvider)
+          .setString('tafsir.active_id', 'en-mukhtasar,ur-ahsanulbayan');
+      setup.dispose();
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(
+        tafsirSelectionControllerProvider.notifier,
+      );
+      container.read(tafsirSelectionControllerProvider);
+      await notifier.restored;
+      expect(container.read(tafsirSelectionControllerProvider), [
+        'en-mukhtasar',
+        'ur-ahsanulbayan',
+      ]);
+      await notifier.follow('en', 'tr');
+      expect(container.read(tafsirSelectionControllerProvider), [
+        'tr-mukhtasar',
+        'ur-ahsanulbayan',
+      ]);
     });
   });
 

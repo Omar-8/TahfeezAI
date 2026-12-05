@@ -2,7 +2,7 @@
 # The owner's phone build: profile, arm64, keeps recordings, re-signed with
 # the upload key (so it installs over the store app, data kept).
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 rm -rf build/app/outputs/apk/profile build/app/outputs/flutter-apk/app-profile.apk
 flutter build apk --profile --target-platform android-arm64 --dart-define=TAHFEEZ_KEEP_RECORDINGS=true
 P=$(grep '^storePassword=' android/key.properties | cut -d= -f2-)

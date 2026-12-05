@@ -247,7 +247,7 @@ More detail: [docs/IOS.md](docs/IOS.md). The `iOS` GitHub workflow builds all of
 
 ```sh
 bash tool/quran_engine/fetch_web_runtime.sh   # the Mushaf engine for WebAssembly (needs rustup's wasm32 target)
-tool/build_web.sh                             # build/web: serve it over HTTPS (or localhost)
+tool/release/build_web.sh                             # build/web: serve it over HTTPS (or localhost)
 ```
 
 The `Web app` GitHub workflow builds it and publishes it under the website at `/app/`.
@@ -257,8 +257,8 @@ The `Web app` GitHub workflow builds it and publishes it under the website at `/
 ```sh
 flutter analyze
 flutter test                                  # ~1,000 tests
-tool/test_responsive_all.sh                   # every screen × 18 sizes × the languages × text sizes (~3 h)
-tool/test_crawl.sh                            # every control on every screen, tapped
+tool/test/test_responsive_all.sh                   # every screen × 18 sizes × the languages × text sizes (~3 h)
+tool/test/test_crawl.sh                            # every control on every screen, tapped
 flutter drive --driver=test_driver/integration_test.dart \
   --target=integration_test/device_qa_test.dart -d <device>   # the walk-through on a real device
 ```

@@ -158,12 +158,17 @@ class _WordPeekLayer extends StatelessWidget {
     required this.child,
     this.onTapOutside,
     this.pillKey,
+    this.upToScreenTop = false,
   });
 
   /// The pill's centre across; its bottom at [aboveY], or (no room above)
   /// its top at [belowY].
   final double x, aboveY, belowY;
   final double? top;
+
+  /// Above even over the status bar (a mistake's hint: below its word it
+  /// hides the line read next) — below only with no room at all.
+  final bool upToScreenTop;
   final ValueListenable<bool> visible;
   final Widget child;
   final VoidCallback? onTapOutside;
@@ -178,7 +183,8 @@ class _WordPeekLayer extends StatelessWidget {
         aboveY: aboveY,
         belowY: belowY,
         top: top,
-        padding: padding,
+        padding: upToScreenTop ? EdgeInsets.zero : padding,
+        margin: upToScreenTop ? 4 : _AboveDelegate.screenMargin,
       ),
       child: TapRegion(
         key: pillKey,
@@ -211,15 +217,20 @@ class _AboveDelegate extends SingleChildLayoutDelegate {
     required this.belowY,
     required this.top,
     required this.padding,
+    this.margin = _AboveDelegate.screenMargin,
   });
 
   final double x, aboveY, belowY;
+
+  /// Kept from the screen's top (inside [padding]).
+  final double margin;
 
   /// Above, not higher than this (the page's top).
   final double? top;
   final EdgeInsets padding;
 
-  static const _margin = 12.0;
+  static const screenMargin = 12.0;
+  static const _margin = screenMargin;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -234,7 +245,7 @@ class _AboveDelegate extends SingleChildLayoutDelegate {
       size.width - child.width - _margin,
     );
     var y = aboveY - child.height;
-    final limit = [padding.top + _margin, ?top].reduce(math.max);
+    final limit = [padding.top + margin, ?top].reduce(math.max);
     if (y < limit) y = belowY;
     return Offset(left, y);
   }
@@ -245,7 +256,8 @@ class _AboveDelegate extends SingleChildLayoutDelegate {
       old.aboveY != aboveY ||
       old.belowY != belowY ||
       old.top != top ||
-      old.padding != padding;
+      old.padding != padding ||
+      old.margin != margin;
 }
 
 /// The marks' colours on the page, for the pill's dot.
@@ -593,6 +605,7 @@ abstract final class MistakePeek {
         top: localTop,
         visible: _visible,
         pillKey: _key,
+        upToScreenTop: true,
         child: _MistakePill(
           word: word,
           more: more,

@@ -195,7 +195,7 @@ void main() {
   };
 
   // The whole matrix (some 3,500 runs, about an hour) with
-  // `tool/test_responsive_all.sh`, in shards — never as one process (each
+  // `tool/test/test_responsive_all.sh`, in shards — never as one process (each
   // reader run keeps memory until the process ends); otherwise a part of it
   // on every test run: the sizes most likely to break, a language each in
   // turn.

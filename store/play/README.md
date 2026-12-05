@@ -3,7 +3,7 @@
 Everything to enter in Play Console for the first release (prepared 2026-10-24, features updated 2026-10-25).
 Text in `listings/<language>/` (title ≤ 30, short description ≤ 80, full
 description ≤ 4,000 characters — all within). Graphics in `graphics/`, made
-by `python3 tool/make_play_listing.py` from the landing page's media
+by `python3 tool/store/make_play_listing.py` from the landing page's media
 (`site/images/screens`, `site/images/icon-512.png`).
 
 ## The build
@@ -28,7 +28,7 @@ by `python3 tool/make_play_listing.py` from the landing page's media
 | App icon (512 × 512, 32-bit PNG) | `graphics/icon.png` |
 | Feature graphic (1,024 × 500) | `graphics/featureGraphic.png` |
 | Phone screenshots (8, 1,242 × 2,208) | `graphics/phoneScreenshots/` in their numbered order |
-| Translated screenshots (same 8, captions in the language) | `graphics/<Play language code>/phoneScreenshots/` — made by `python3 tool/make_play_localized.py`; Arabic's Home and Ayah mode show the app in Arabic |
+| Translated screenshots (same 8, captions in the language) | `graphics/<Play language code>/phoneScreenshots/` — made by `python3 tool/store/make_play_localized.py`; Arabic's Home and Ayah mode show the app in Arabic |
 | Translations of the listing | `listings/<Play language code>/` — ar, de-DE, fr-FR, es-ES, ru-RU, tr-TR, id, ms, ur, fa, bn-BD, sw, kk, nl-NL, da-DK, el-GR, ja-JP, ko-KR, pt-BR (the last six added 2026-11-01, with Tajweed colours, Test me, the sleep timer, surah info, sharing as an image and translation audio in every language's description), zh-CN (added 2026-11-07, with its own feature graphic: `graphics/zh-CN/featureGraphic.png`); hi-IN, ta-IN, ml-IN and it-IT (added 2026-11-18 with the Hindi, Tamil, Malayalam and Italian interface; text only — the English screenshots and graphics are shown; uploaded through the Play API); all in one file: `listings/all_languages.csv` (for Play's "Import translations"). Hausa, Kurdish, Pashto, Somali and Uzbek: no Play store-listing language — their users see English |
 
 ## Store settings

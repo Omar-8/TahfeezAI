@@ -8,6 +8,7 @@ import '../../core/localization/generated/app_localizations.dart';
 import '../../core/routing/app_routes.dart';
 import '../../core/theme/components/dua_hands_icon.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/components/tahfeez_bottom_sheet.dart';
 import '../../core/theme/tahfeez_motion.dart';
 import '../../core/ui/app_name_text.dart';
 
@@ -62,6 +63,14 @@ class _AppMenuDrawerState extends State<AppMenuDrawer>
     duration: TahfeezMotionDuration.slow + TahfeezMotionDuration.medium,
   );
 
+  // Built only while open (the Scaffold's drawer): counted like a sheet —
+  // a recitation pauses meanwhile.
+  @override
+  void initState() {
+    super.initState();
+    TahfeezModalSheetActivity.overlayOpened();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -76,6 +85,7 @@ class _AppMenuDrawerState extends State<AppMenuDrawer>
 
   @override
   void dispose() {
+    TahfeezModalSheetActivity.overlayClosed();
     _entrance.dispose();
     super.dispose();
   }
@@ -124,6 +134,14 @@ class _AppMenuDrawerState extends State<AppMenuDrawer>
         title: l10n.duasTitle,
         subtitle: l10n.duasMenuSub,
         onTap: () => _open(AppRoutes.duas),
+      ),
+      // The 99 names, beside Duas (owner, 2026-11-30).
+      (
+        key: 'names99',
+        icon: const Icon(Icons.auto_awesome_outlined),
+        title: l10n.names99Title,
+        subtitle: l10n.names99MenuSub,
+        onTap: () => _open(AppRoutes.allahNames),
       ),
       (
         key: 'habits',

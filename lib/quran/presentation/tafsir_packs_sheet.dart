@@ -13,7 +13,26 @@ import 'meaning_language_names.dart';
 import 'meaning_pack_action.dart';
 import 'meaning_resource_names.dart';
 
-/// Which bundled tafsir to show (one, or none), each with its language.
+/// The chosen tafsirs' names in their order, joined by [separator]; `null`
+/// for none.
+String? tafsirNames(
+  WidgetRef ref,
+  AppLocalizations l10n, {
+  String separator = ', ',
+}) {
+  final works = {
+    for (final t in ref.watch(tafsirLibraryControllerProvider).value ?? [])
+      t.work.id: t.work,
+  };
+  final names = [
+    for (final id in ref.watch(tafsirSelectionControllerProvider))
+      if (works[id] case final work?) tafsirName(l10n, work),
+  ];
+  return names.isEmpty ? null : names.join(separator);
+}
+
+/// Which tafsirs to show (any number, in the order ticked), each with its
+/// language.
 void showTafsirPacksSheet(BuildContext context) {
   showTahfeezModalBottomSheet(
     context: context,
@@ -30,8 +49,7 @@ class _TafsirPacksSheetBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final library = ref.watch(tafsirLibraryControllerProvider);
     final active = ref.watch(tafsirSelectionControllerProvider);
-    void select(String? id) =>
-        ref.read(tafsirSelectionControllerProvider.notifier).select(id);
+    final selection = ref.read(tafsirSelectionControllerProvider.notifier);
     return library.when(
       data: (statuses) {
         final works = [
@@ -49,39 +67,40 @@ class _TafsirPacksSheetBody extends ConsumerWidget {
             ),
           );
         }
-        return RadioGroup<String>(
-          groupValue: active ?? '',
-          onChanged: (id) => select(id == null || id.isEmpty ? null : id),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(
-              TahfeezSpacing.sm,
-              0,
-              TahfeezSpacing.sm,
-              TahfeezSpacing.md,
-            ),
-            children: [
-              for (final work in works)
-                RadioListTile<String>(
-                  key: ValueKey('tafsir-${work.id}'),
-                  value: work.id,
-                  title: Text(tafsirName(l10n, work)),
-                  subtitle: Text(nativeLanguageName(work.languageCode)),
-                  // On the phone or not: deleted, or downloaded, from here.
-                  controlAffinity: ListTileControlAffinity.leading,
-                  secondary: MeaningPackAction(
-                    kind: MeaningPackKind.tafsir,
-                    id: work.id,
-                  ),
-                ),
-              RadioListTile<String>(
-                key: const ValueKey('tafsir-none'),
-                value: '',
-                title: Text(l10n.settingsTafsirNone),
-                controlAffinity: ListTileControlAffinity.leading,
-              ),
-            ],
+        return ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(
+            TahfeezSpacing.sm,
+            0,
+            TahfeezSpacing.sm,
+            TahfeezSpacing.md,
           ),
+          children: [
+            for (final work in works)
+              CheckboxListTile(
+                key: ValueKey('tafsir-${work.id}'),
+                value: active.contains(work.id),
+                onChanged: (_) => selection.toggle(work.id),
+                title: Text(tafsirName(l10n, work)),
+                subtitle: Text(nativeLanguageName(work.languageCode)),
+                // On the phone or not: deleted, or downloaded, from here.
+                controlAffinity: ListTileControlAffinity.leading,
+                secondary: MeaningPackAction(
+                  kind: MeaningPackKind.tafsir,
+                  id: work.id,
+                ),
+              ),
+            CheckboxListTile(
+              key: const ValueKey('tafsir-none'),
+              value: active.isEmpty,
+              // Ticked: every tafsir cleared (unticking it does nothing).
+              onChanged: (_) {
+                if (active.isNotEmpty) selection.select(null);
+              },
+              title: Text(l10n.settingsTafsirNone),
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+          ],
         );
       },
       loading: () => const TahfeezLoadingView(),

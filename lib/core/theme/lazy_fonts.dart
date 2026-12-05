@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 const lazyFontFamilies = <String, List<String>>{
   'Scheherazade New': ['assets/fonts/ScheherazadeNew-Regular.ttf'],
   'Lateef': ['assets/fonts/Lateef-Regular.ttf'],
+  // The 99 names' calligraphy (their page only).
+  'Aref Ruqaa': ['assets/fonts/ArefRuqaa-Regular.ttf'],
   'Almarai': [
     'assets/fonts/Almarai-Light.ttf',
     'assets/fonts/Almarai-Regular.ttf',

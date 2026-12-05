@@ -48,6 +48,9 @@ abstract final class AppRoutes {
 
   /// The Hijri calendar (from Home's date).
   static const hijriCalendar = '/calendar';
+
+  /// The 99 names of Allah (from the side menu).
+  static const allahNames = '/names';
   static const habits = '/habits';
   static const habitsAdd = '/habits/add';
   static const habitsNew = '/habits/new';

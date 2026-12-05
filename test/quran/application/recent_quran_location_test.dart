@@ -5,6 +5,8 @@ import 'package:tahfeez_ai/quran/application/recent_quran_location.dart';
 import 'package:tahfeez_ai/quran/domain/models/quran_location.dart';
 import 'package:tahfeez_ai/quran/domain/quran_location_path.dart';
 
+import '../../test_helpers/memory_storage.dart';
+
 void main() {
   group('RecentQuranLocationController', () {
     test('starts null and records a location', () async {
@@ -39,5 +41,26 @@ void main() {
         expect(stored, quranLocationPath(const QuranLocation.juz(5)));
       },
     );
+
+    test('a place recorded while the saved one loads is kept', () async {
+      final storage = MemoryStorage()
+        ..values['quran.recent_location'] = quranLocationPath(
+          const QuranLocation.surah(2),
+        );
+      final container = ProviderContainer(
+        overrides: [browserStorageProvider.overrideWithValue(storage)],
+      );
+      addTearDown(container.dispose);
+
+      await container
+          .read(recentQuranLocationControllerProvider.notifier)
+          .record(const QuranLocation.page(1, 8));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        container.read(recentQuranLocationControllerProvider),
+        const QuranLocation.page(1, 8),
+      );
+    });
   });
 }

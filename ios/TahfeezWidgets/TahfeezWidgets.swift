@@ -317,9 +317,6 @@ struct PrayerCard: View {
   var body: some View {
     let todayDate = WidgetData.day(data.dates, date)
     if let prayer = data.prayer, let days = prayer["days"] as? [[String: Any]], !days.isEmpty {
-      let names = prayer["names"] as? [String] ?? []
-      let today = WidgetData.day(days, date) ?? days[0]
-      let shown = today["shown"] as? [String] ?? []
       let next = nextPrayer(data, after: date)
       VStack(spacing: 6) {
         HStack(spacing: 6) {
@@ -340,19 +337,7 @@ struct PrayerCard: View {
               .minimumScaleFactor(0.7)
           }
         }
-        HStack(spacing: 2) {
-          ForEach(0..<min(6, names.count), id: \.self) { k in
-            let isNext = next?.dayKey == today["date"] as? String && next?.index == k
-            VStack(spacing: 1) {
-              Text(names[k]).font(.system(size: 11)).foregroundColor(isNext ? look.onContainer : look.muted)
-              Text(k < shown.count ? shown[k] : "").font(.system(size: 13, weight: .bold))
-                .foregroundColor(isNext ? look.onContainer : look.text)
-            }
-            .lineLimit(1).minimumScaleFactor(0.55)
-            .padding(.vertical, 5).frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 10).fill(isNext ? look.container : look.tile))
-          }
-        }
+        PrayerTimesRow(data: data, date: date, look: look)
       }
     } else {
       VStack(alignment: .leading, spacing: 4) {
@@ -362,6 +347,75 @@ struct PrayerCard: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+  }
+}
+
+/// The day's six times in one row, the next one marked.
+struct PrayerTimesRow: View {
+  let data: WidgetData
+  let date: Date
+  let look: Look
+  var body: some View {
+    if let prayer = data.prayer, let days = prayer["days"] as? [[String: Any]], !days.isEmpty {
+      let names = prayer["names"] as? [String] ?? []
+      let today = WidgetData.day(days, date) ?? days[0]
+      let shown = today["shown"] as? [String] ?? []
+      let next = nextPrayer(data, after: date)
+      HStack(spacing: 2) {
+        ForEach(0..<min(6, names.count), id: \.self) { k in
+          let isNext = next?.dayKey == today["date"] as? String && next?.index == k
+          VStack(spacing: 1) {
+            Text(names[k]).font(.system(size: 11)).foregroundColor(isNext ? look.onContainer : look.muted)
+            Text(k < shown.count ? shown[k] : "").font(.system(size: 13, weight: .bold))
+              .foregroundColor(isNext ? look.onContainer : look.text)
+          }
+          .lineLimit(1).minimumScaleFactor(0.55)
+          .padding(.vertical, 5).frame(maxWidth: .infinity)
+          .background(RoundedRectangle(cornerRadius: 10).fill(isNext ? look.container : look.tile))
+        }
+      }
+    }
+  }
+}
+
+/// The prayer widget at the iPhone's medium size. iOS has no one-row
+/// widget (Android's is), and one row alone floated in the middle of the
+/// medium box, out of proportion (owner, 2026-11-30): the box is filled —
+/// the time, the date and the place on top, the next prayer large, the
+/// day's six times at the bottom.
+struct PrayerMedium: View {
+  let data: WidgetData
+  let date: Date
+  let look: Look
+  var body: some View {
+    let todayDate = WidgetData.day(data.dates, date)
+    let next = nextPrayer(data, after: date)
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 6) {
+        Text(date, style: .time).environment(\.locale, data.clockLocale)
+          .font(.system(size: 14, weight: .bold)).foregroundColor(look.primary)
+        Text("|").font(.system(size: 13)).foregroundColor(look.outline)
+        Text(todayDate?["gregorianShort"] as? String ?? "")
+          .font(.system(size: 12, weight: .semibold)).foregroundColor(look.muted).lineLimit(1)
+        Spacer(minLength: 4)
+        Text(data.prayer?["place"] as? String ?? "")
+          .font(.system(size: 12, weight: .semibold)).foregroundColor(look.muted).lineLimit(1)
+      }
+      Spacer(minLength: 4)
+      if let next {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Text(next.name).font(.system(size: 22, weight: .bold)).foregroundColor(look.text).lineLimit(1)
+          Text(next.shown).font(.system(size: 15)).foregroundColor(look.muted).lineLimit(1)
+          Spacer(minLength: 4)
+          Text(data.untilText(name: next.name, at: next.at, now: date))
+            .font(.system(size: 13, weight: .bold)).foregroundColor(look.primary).lineLimit(1)
+            .minimumScaleFactor(0.7)
+        }
+      }
+      Spacer(minLength: 4)
+      PrayerTimesRow(data: data, date: date, look: look)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 }
 
@@ -526,6 +580,8 @@ struct PrayerView: View {
               .font(.system(size: 13, weight: .bold)).foregroundColor(look.primary).lineLimit(2)
           }
           .frame(maxWidth: .infinity, alignment: .leading)
+        } else if family == .systemMedium, data.prayer != nil {
+          PrayerMedium(data: data, date: entry.date, look: look)
         } else {
           PrayerCard(data: data, date: entry.date, look: look, header: true)
         }

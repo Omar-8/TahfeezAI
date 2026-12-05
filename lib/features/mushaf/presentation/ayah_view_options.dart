@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/components/tahfeez_bottom_sheet.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/quran_text_style.dart';
-import '../../../quran/application/tafsir_library_controller.dart';
 import '../../../quran/application/tafsir_selection_controller.dart';
 import '../../../quran/presentation/meaning_resource_names.dart';
 import '../../../quran/presentation/tafsir_packs_sheet.dart';
@@ -102,16 +101,7 @@ class AyahViewOptions extends ConsumerWidget {
           _Choice(
             key: const ValueKey('ayah-view-tafsir-choice'),
             label: l10n.readerTafsir,
-            value:
-                [
-                  for (final t
-                      in ref.watch(tafsirLibraryControllerProvider).value ??
-                          const [])
-                    if (t.work.id ==
-                        ref.watch(tafsirSelectionControllerProvider))
-                      tafsirName(l10n, t.work),
-                ].firstOrNull ??
-                l10n.settingsTafsirNone,
+            value: tafsirNames(ref, l10n) ?? l10n.settingsTafsirNone,
             onTap: () => showTafsirPacksSheet(context),
           ),
         toggle(

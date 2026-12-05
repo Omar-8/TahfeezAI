@@ -5,14 +5,14 @@ its rim and its rounded corners are filled with the tile's own colours,
 giving a full-bleed square master; each platform then gets its sizes
 (Android adaptive + legacy, iOS, web).
 
-  python3 tool/make_app_icons.py
+  python3 tool/store/make_app_icons.py
 """
 import json
 import os
 
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = Image.open(os.path.join(ROOT, 'assets/branding/app_icon_source.png')).convert('RGB')
 
 # The tile, inside its rim.

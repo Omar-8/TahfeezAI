@@ -1,1 +1,1 @@
-quran,hafalan,tahfidz,tajwid,mushaf,murottal,tilawah,tafsir,surah,ayat,qari,juz,islam,muslim
+quran,tahfidz,tajwid,mushaf,murottal,tafsir,surah,juz,jadwal,sholat,adzan,kiblat,dzikir,doa,muslim

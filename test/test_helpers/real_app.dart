@@ -55,6 +55,8 @@ import 'package:tahfeez_ai/features/qibla/data/qibla_sensors.dart';
 import 'fake_qibla_sensors.dart';
 
 import 'package:tahfeez_ai/features/athkar/data/athkar_source.dart';
+import 'package:tahfeez_ai/features/names99/data/allah_names_source.dart';
+import 'package:tahfeez_ai/features/names99/domain/allah_names.dart';
 import 'package:tahfeez_ai/features/athkar/domain/athkar.dart';
 
 /// The whole app as on a device, for tests that walk through it: the
@@ -72,12 +74,18 @@ class RealApp {
 
   /// Fonts loaded and the data seeded — once, in `setUpAll`.
   static late AthkarBook _athkar;
+  static late AllahNames _names;
 
   static Future<void> prepare() async {
     await loadAppFonts();
     _athkar = AthkarBook.fromJson(
       jsonDecode(utf8.decode(gzip.decode(File(kAthkarAsset).readAsBytesSync())))
           as Map<String, Object?>,
+    );
+    _names = AllahNames.fromJson(
+      jsonDecode(
+        utf8.decode(gzip.decode(File(kAllahNamesAsset).readAsBytesSync())),
+      ) as Map<String, Object?>,
     );
     _quran = QuranDatabase(NativeDatabase.memory());
     _translations = TranslationDatabase(NativeDatabase.memory());
@@ -186,6 +194,7 @@ class RealApp {
         ),
         // The athkar as the app reads them, without its isolate.
         athkarBookProvider.overrideWith((ref) async => _athkar),
+        allahNamesProvider.overrideWith((ref) async => _names),
         // No home-screen widgets in a test (unless one is given).
         homeWidgetBridgeProvider.overrideWithValue(
           homeWidgets ?? const UnsupportedHomeWidgetBridge(),

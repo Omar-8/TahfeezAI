@@ -20,19 +20,33 @@ const _key = 'khatmah.v1';
 const _historyKey = 'khatmah.completed.v1';
 
 /// The khatmah in progress (`null`: none), kept in the app's storage (so a
-/// backup carries it). A page on screen for [dwell] counts as read — both
-/// pages of a two-page spread — so turning past pages doesn't.
+/// backup carries it). A page counts as read — both pages of a two-page
+/// spread — when turned on from (forward) after at least [dwell] on screen,
+/// or once on screen for [onScreen]: opened and left mid-page, it is still
+/// the page to read on from (owner, 2026-12-05: 20 s alone marked page 57
+/// read as its recitation began, and the khatmah opened 58). Leafing past
+/// pages doesn't count.
 class KhatmahController extends AsyncNotifier<Khatmah?> {
-  /// How long a page stays on screen to count as read.
+  /// The least time on a page for turning on from it to count it read.
   static const dwell = Duration(seconds: 20);
 
-  Timer? _timer;
+  /// How long a page stays on screen to count as read without turning on.
+  static const onScreen = Duration(minutes: 2);
+
+  Timer? _dwellTimer, _timer;
+
+  /// The page(s) on screen, and whether they have been for [dwell].
+  List<int>? _shown;
+  var _dwelled = false;
 
   String get _today => khatmahDay(ref.read(memorizationClockProvider)());
 
   @override
   Future<Khatmah?> build() async {
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(() {
+      _timer?.cancel();
+      _dwellTimer?.cancel();
+    });
     ref.listen(
       mushafRecitationTargetProvider.select((t) => t?.location),
       (_, location) => _onScreen(location),
@@ -47,16 +61,34 @@ class KhatmahController extends AsyncNotifier<Khatmah?> {
     }
   }
 
-  /// [location] on screen: its page(s) read once there for [dwell].
+  /// [location] on screen: the page(s) before it read if turned on from
+  /// after [dwell]; its own once there for [onScreen].
   void _onScreen(QuranLocation? location) {
+    final before = _shown, dwelled = _dwelled;
     _timer?.cancel();
-    _timer = null;
+    _dwellTimer?.cancel();
+    _timer = _dwellTimer = null;
+    _shown = null;
+    _dwelled = false;
     if (location is! QuranLocationPage) return;
     final spread = ref.read(fullBleedContentProvider);
     final first = firstVisiblePage(location.pageNumber, spread: spread);
     final pages = spread ? [first, first + 1] : [location.pageNumber];
-    _timer = Timer(dwell, () => read(pages));
+    if (before != null && dwelled && pages.first > before.last) {
+      unawaited(read(before));
+    }
+    if (before != null && _same(before, pages)) {
+      // The same page(s) again (a rebuild, the spread unchanged): its time
+      // on screen goes on.
+      _dwelled = dwelled;
+    }
+    _shown = pages;
+    if (!_dwelled) _dwellTimer = Timer(dwell, () => _dwelled = true);
+    _timer = Timer(onScreen, () => read(pages));
   }
+
+  static bool _same(List<int> a, List<int> b) =>
+      a.length == b.length && a.first == b.first;
 
   Future<void> _save(Khatmah? khatmah) async {
     final before = state.value;

@@ -1,7 +1,7 @@
 // The README's, the landing page's and the stores' screenshots, taken from
 // the app on a device: each scene set up (theme, language, reader mode,
 // demo memorization progress), then captured to screenshots/shot-*.png.
-// tool/make_store_images.py frames them with their captions.
+// tool/store/make_store_images.py frames them with their captions.
 //
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/store_screenshots_test.dart -d <device>

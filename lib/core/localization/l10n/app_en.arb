@@ -2640,6 +2640,35 @@
   "@duasSource": {
     "description": "Duas: where its duas come from (the page's foot)."
   },
+  "names99Title": "Names of Allah",
+  "@names99Title": {
+    "description": "The 99 names of Allah page's title and its side-menu entry."
+  },
+  "names99MenuSub": "The 99 beautiful names and their meanings",
+  "@names99MenuSub": {
+    "description": "The side menu's line under the 99 names."
+  },
+  "names99SearchHint": "Search the names",
+  "@names99SearchHint": {
+    "description": "The 99 names page search field."
+  },
+  "names99Source": "Transliterations and meanings from English Wikipedia’s list of the names of Allah (CC BY-SA 4.0).",
+  "@names99Source": {
+    "description": "Under the 99 names: where the meanings come from (Wikipedia, CC BY-SA 4.0). In a language with its own Wikipedia list, name that Wikipedia."
+  },
+  "names99LoadError": "Could not load the names.",
+  "@names99LoadError": {
+    "description": "The 99 names could not be read."
+  },
+  "names99Of": "{number} of 99",
+  "@names99Of": {
+    "description": "A name's place in the list, in its sheet.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "duasCount": "{count, plural, =1{1 dua} other{{count} duas}}",
   "@duasCount": {
     "description": "Duas: how many duas a section has.",

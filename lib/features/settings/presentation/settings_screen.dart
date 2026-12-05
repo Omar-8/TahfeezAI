@@ -31,8 +31,6 @@ import '../../onboarding/presentation/first_run_setup.dart';
 import '../../khatmah/application/khatmah_controller.dart';
 import '../../khatmah/application/khatmah_reminder.dart';
 import '../../../core/theme/theme_controller.dart';
-import '../../../quran/application/tafsir_library_controller.dart';
-import '../../../quran/application/tafsir_selection_controller.dart';
 import '../../../quran/presentation/tafsir_packs_sheet.dart';
 import '../../../quran/presentation/translation_packs_sheet.dart';
 import '../../../wbw/application/wbw_preferences_controller.dart';
@@ -842,11 +840,7 @@ Color _ink(AppThemeChoice c) =>
 /// Translation & tafsir closed: the translations chosen, and the tafsir.
 String _meaningSummary(WidgetRef ref, AppLocalizations l10n) {
   final books = ref.watch(activeTranslationBooksProvider).value;
-  final tafsirId = ref.watch(tafsirSelectionControllerProvider);
-  final tafsir = [
-    for (final t in ref.watch(tafsirLibraryControllerProvider).value ?? [])
-      if (t.work.id == tafsirId) tafsirName(l10n, t.work),
-  ].firstOrNull;
+  final tafsir = tafsirNames(ref, l10n, separator: ' · ');
   return [
     if (books != null && books.isNotEmpty)
       for (final b in books.values) translationName(l10n, b),
@@ -861,11 +855,7 @@ class _MeaningSettings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final books = ref.watch(activeTranslationBooksProvider).value;
-    final tafsirId = ref.watch(tafsirSelectionControllerProvider);
-    final tafsirLabel = [
-      for (final t in ref.watch(tafsirLibraryControllerProvider).value ?? [])
-        if (t.work.id == tafsirId) tafsirName(l10n, t.work),
-    ].firstOrNull;
+    final tafsirLabel = tafsirNames(ref, l10n);
     final transliteration = ref.watch(
       wbwShowTransliterationPreferenceControllerProvider,
     );

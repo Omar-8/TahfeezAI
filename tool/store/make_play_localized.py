@@ -5,7 +5,7 @@ make_store_images.py under captions in that language. The app inside stays
 in English, but for Arabic's Home and Ayah mode: those the screenshot test
 takes in Arabic too.
 
-  python3 tool/make_play_localized.py   # -> store/play/graphics/<language>/phoneScreenshots/
+  python3 tool/store/make_play_localized.py   # -> store/play/graphics/<language>/phoneScreenshots/
 """
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from PIL import ImageFont
 import make_store_images as msi
 from make_play_listing import PHONE
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "store/play/graphics"
 NOTO = Path("/usr/share/fonts/truetype/noto")  # system Noto: Bengali, Cyrillic, Greek
 CJK = Path("/usr/share/fonts/opentype/noto")
@@ -231,7 +231,7 @@ CAPTIONS = {
 
 
 def source(name):
-    for d in (ROOT / "screenshots", ROOT / "tool/store_media"):
+    for d in (ROOT / "screenshots", ROOT / "tool/store/media"):
         if (d / f"shot-{name}.png").exists():
             return d / f"shot-{name}.png"
     raise FileNotFoundError(name)

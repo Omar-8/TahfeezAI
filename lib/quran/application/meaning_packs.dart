@@ -41,7 +41,7 @@ class MeaningPacksState {
 
   /// Packs in use not on the device yet ([meaningPackKey]s): English is
   /// shown in their place meanwhile ([shownTranslationSlugsProvider],
-  /// [shownTafsirIdProvider]).
+  /// [shownTafsirIdsProvider]).
   final Set<String> missing;
 
   /// Packs downloading now.
@@ -157,11 +157,7 @@ class MeaningPacksController extends Notifier<MeaningPacksState> {
           await notifier.toggle(id);
         }
       case MeaningPackKind.tafsir:
-        if (ref.read(tafsirSelectionControllerProvider) == id) {
-          await ref
-              .read(tafsirSelectionControllerProvider.notifier)
-              .select(null);
-        }
+        await ref.read(tafsirSelectionControllerProvider.notifier).remove(id);
       case MeaningPackKind.wbw:
         if ((await _wanted())[MeaningPackKind.wbw]!.contains(id)) {
           await ref
@@ -324,12 +320,12 @@ class MeaningPacksController extends Notifier<MeaningPacksState> {
         await ref.read(browserStorageProvider).getString(localePrefKey) ??
         PlatformDispatcher.instance.locale.languageCode;
     final wbwChosen = ref.read(wbwSelectedPackControllerProvider);
-    final tafsir = ref.read(tafsirSelectionControllerProvider);
+    final tafsirs = ref.read(tafsirSelectionControllerProvider);
     return {
       MeaningPackKind.translation: {
         ...ref.read(translationSelectionControllerProvider),
       },
-      MeaningPackKind.tafsir: {?tafsir, if (language == 'ar') sirajTafsirId},
+      MeaningPackKind.tafsir: {...tafsirs, if (language == 'ar') sirajTafsirId},
       MeaningPackKind.wbw: {
         englishWbwPackId,
         wbwChosen ?? '$language-qurancom',
@@ -356,16 +352,19 @@ final shownTranslationSlugsProvider = Provider<List<String>>((ref) {
   return shown.isEmpty && chosen.isNotEmpty ? const ['en-rowwad'] : shown;
 });
 
-/// The tafsir shown: the chosen one, or — while it isn't on the device yet
-/// — English's Al-Mukhtasar.
-final shownTafsirIdProvider = Provider<String?>((ref) {
+/// The tafsirs shown, in their chosen order: each chosen one, or — while
+/// it isn't on the device yet — English's Al-Mukhtasar (once).
+final shownTafsirIdsProvider = Provider<List<String>>((ref) {
   final chosen = ref.watch(tafsirSelectionControllerProvider);
   final missing = ref.watch(meaningPacksProvider.select((s) => s.missing));
-  if (chosen != null &&
-      missing.contains(meaningPackKey(MeaningPackKind.tafsir, chosen))) {
-    return 'en-mukhtasar';
-  }
-  return chosen;
+  return [
+    ...{
+      for (final id in chosen)
+        missing.contains(meaningPackKey(MeaningPackKind.tafsir, id))
+            ? 'en-mukhtasar'
+            : id,
+    },
+  ];
 });
 
 /// What the lists show beside a pack.

@@ -453,6 +453,19 @@ class AcousticVerificationController
     // Case endings judged at 1 still with the error threshold at 3.6: u -> a
     // caught 17 of 21 (at 1.6, 14-17).
     SoundGroup.wordFinalVowel: SoundMargins(error: -2.6),
+    // A last fatha before ب م و heard as a damma (the lips closing for the
+    // next word): a mistake only at 6.6, not marked uncertain below 6 (the
+    // owner's correct 3:21 and 3:24 at 5.6 and 3.6, 2026-12-05).
+    SoundGroup.fathaBeforeLip: SoundMargins(error: 3, uncertain: 5),
+    // A fatha beside a heavy sound heard as a damma (a dark fatha, said
+    // right — the owner's 3:61–3:91, 2026-12-05): judged as a vowel inside
+    // a word (3.6), not as a case ending (1.0). On the test sets (pack_flags,
+    // margins -2.6 / -1 / 0 / 1): QuranMB's real mistakes caught 950 / 946 /
+    // 946 / 945 (946 before), Al-Ikhlas's 367 / 367 / 366 / 366 (366);
+    // correct words flagged on RetaSy's amateurs 153 / 150 / 148 / 147 (152),
+    // unseen Juz 30 reciters' 1620 / 1615 / 1613 / 1610 (1614). At 0 no real
+    // mistake is lost (at 3, six: «إِبْرَٰهِـۧمُ رَبُّهُۥ» among them).
+    SoundGroup.fathaHeavy: SoundMargins(uncertain: 5),
     SoundGroup.stopInFlow: SoundMargins(error: 1),
   };
 
@@ -469,6 +482,8 @@ class AcousticVerificationController
     // As the ayah check's (v3.7: +4, +2), or early marks it then clears.
     SoundGroup.similarLetter: SoundMargins(error: 4),
     SoundGroup.phoneWeak: SoundMargins(error: 2, uncertain: 2),
+    SoundGroup.fathaBeforeLip: SoundMargins(error: 3, uncertain: 5),
+    SoundGroup.fathaHeavy: SoundMargins(uncertain: 5),
     SoundGroup.stopInFlow: SoundMargins(error: 2),
   };
 
@@ -798,13 +813,28 @@ class AcousticVerificationController
         _sendPlaced(piece, paused: false, joinedEnd: joined);
         _piece = [];
         _pieceJoinedStart = joined;
+      } else if (piece.isNotEmpty && floor != null) {
+        // A stop inside the ayah: the piece ends at it (its words judged
+        // as said before a stop), whether or not the pause was signalled.
+        _sendPlaced(piece, paused: true, until: floor);
+        _piece = [];
       }
       if (_piece.isEmpty && piece.isEmpty) _pieceJoinedStart = false;
       if (_piece.isEmpty) _pieceFloor = floor;
       _piece.add(w);
       _lastEnd = w.end;
     }
-    if (event.paused && _piece.isNotEmpty) {
+    // The pause is signalled with the 1.28 s chunk of frames that reached
+    // it, which may run on past it into the next words: those said after a
+    // stop, with no silence heard after them yet, start the next piece
+    // instead of being cut off at the end of the audio (the owner's 3:36,
+    // «وَإِنِّى» after a stop, its madd cut and «سَمَّيْتُهَا» judged on
+    // the rest of it; 2026-12-05). Once listening ends, everything is sent.
+    if (event.paused &&
+        _piece.isNotEmpty &&
+        (_audio == null ||
+            _pieceFloor == null ||
+            _silentAfter(_piece.last.end))) {
       _sendPlaced(_piece, paused: true);
       _piece = [];
     }
@@ -823,10 +853,41 @@ class AcousticVerificationController
   int? _afterStop(WordPlacement w) {
     final last = _lastEnd;
     if (last == null ||
-        w.start - last - 1 < QuranAcousticVerifier.stopInsideFrames) {
+        w.start - last - 1 < QuranAcousticVerifier.stopInsideFrames ||
+        !_silent(last, w.start, QuranAcousticVerifier.stopInsideFrames)) {
       return null;
     }
     return (last + w.start) ~/ 2;
+  }
+
+  /// Whether the frames between [from] and [to] hold [run] silent frames in
+  /// a row (the model hearing nothing but the blank). A word's placed end
+  /// can fall short of its sound — a madd held on past it («إِنِّى»'s, 3:36)
+  /// — so a gap between placements is a stop only if it is silent.
+  /// Without the frames, the gap is taken as it is.
+  bool _silent(int from, int to, int run) {
+    final store = _inference?.store;
+    if (store == null) return true;
+    final frames = store.slice(
+      math.max(store.start, from),
+      math.min(store.end, to + 1),
+    );
+    if (frames == null) return true;
+    return _verifier.pauseBetween(
+      frames.frames,
+      -1,
+      frames.frames.frames,
+      run: run,
+    );
+  }
+
+  /// Whether a silence has been heard since frame [end] (a pause's 300 ms,
+  /// as the model's frames show it: at least [AcousticThresholds.pauseFrames]
+  /// blank frames).
+  bool _silentAfter(int end) {
+    final store = _inference?.store;
+    if (store == null) return true;
+    return _silent(end, store.end, _verifier.thresholds.pauseFrames);
   }
 
   /// Whether [next] (in the next ayah) was said straight after [last], with
@@ -854,6 +915,7 @@ class AcousticVerificationController
     List<WordPlacement> words, {
     required bool paused,
     bool joinedEnd = false,
+    int? until,
   }) {
     final corpus = ref.read(quranWordCorpusProvider).value;
     if (corpus == null) return;
@@ -864,10 +926,11 @@ class AcousticVerificationController
     final start =
         (math.max(words.first.start - _pieceMargin, _pieceFloor ?? 0) * spf)
             .clamp(_pcm.oldest, _written);
-    final end = ((words.last.end + 1 + _pieceMargin) * spf).clamp(
-      start,
-      _written,
-    );
+    // [until]: the frame halfway through the stop after it — the next
+    // word's start is not this piece's (يَشَاءُ, then إِذَا's «ءِ», 3:47).
+    final end =
+        (math.min(words.last.end + 1 + _pieceMargin, until ?? 1 << 30) * spf)
+            .clamp(start, _written);
     if (end - start < _rate ~/ 4) return;
     final ayahEnd = corpus.verseEndPosition(corpus.words[last].verse);
     _queue.add(
