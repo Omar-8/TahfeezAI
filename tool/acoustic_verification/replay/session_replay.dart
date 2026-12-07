@@ -19,6 +19,7 @@ import 'package:tahfeez_ai/core/storage/storage_providers.dart';
 import 'package:tahfeez_ai/features/recitation/application/acoustic_position_providers.dart';
 import 'package:tahfeez_ai/features/recitation/application/acoustic_verification_controller.dart';
 import 'package:tahfeez_ai/features/recitation/application/hifz_controller.dart';
+import 'package:tahfeez_ai/ai/hifz/hifz_judge.dart';
 import 'package:tahfeez_ai/features/recitation/application/live_recognition_controller.dart';
 import 'package:tahfeez_ai/features/recitation/application/local_acoustic_inference_controller.dart';
 import 'package:tahfeez_ai/features/recitation/application/mushaf_recitation_target.dart';
@@ -150,6 +151,14 @@ Future<SessionReplay> replaySession(
     }
   });
   container.listen(localAcousticInferenceControllerProvider, (_, _) {});
+  // REPLAY_TAJWEED=0: the tajweed checks off, as on the owner's phone.
+  if (Platform.environment['REPLAY_TAJWEED'] == '0') {
+    await pumpEventQueue();
+    final settings = container.read(hifzSettingsProvider.notifier);
+    settings.update(
+      container.read(hifzSettingsProvider).copyWith(tajweed: false),
+    );
+  }
   await container.read(quranWordCorpusProvider.future);
   await container.read(quranPhonemeResourcesProvider.future);
   await container.read(quranPhoneticReferenceProvider.future);
@@ -193,7 +202,12 @@ Future<SessionReplay> replaySession(
   return (
     words: words,
     counts: {for (final e in hifz.counts.entries) e.key.name: e.value},
-    log: log,
+    log: [
+      ...log,
+      for (final MapEntry(key: w, value: v) in hifz.marked.entries)
+        if (v != HifzVerdict.correct)
+          'Hifz mark: ${w.ayahId}:${w.wordIndex} ${v.name}',
+    ],
     latency: [
       for (final p in placed.values) {...p, 'judgedS': judged[p['word']]},
     ],

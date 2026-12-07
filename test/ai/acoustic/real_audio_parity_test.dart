@@ -75,9 +75,23 @@ void main() {
       );
       final want = (c['verdicts']! as List).cast<String>();
       final llr = (c['llr']! as List).cast<num>();
-      expect(verdicts.length, want.length);
       final symbols = (c['symbols']! as List).cast<String>();
-      for (var k = 0; k < want.length; k++) {
+      var compared = want.length;
+      if (verdicts.length != want.length) {
+        // A clip cut mid-ayah whose reciter stops after its last word (8:13
+        // «وَرَسُولَهُۥ ۚ», then silence): judged in its stop form since
+        // 2026-12-07, the prototype's full form not. The words before it
+        // match the prototype; the last unit, as said at the stop, is fine.
+        final last = expected.last.unit;
+        final dropped = reference.pauseForms(ayahId)[last]?.waqf?.$1;
+        expect(dropped, isNotNull);
+        expect(verdicts.length, want.length - dropped!);
+        compared = verdicts.indexWhere((v) => v.token.unit == last);
+        for (final v in verdicts.skip(compared)) {
+          expect(v.type, RecitationErrorType.correct, reason: '${v.token}');
+        }
+      }
+      for (var k = 0; k < compared; k++) {
         expect(verdicts[k].token.symbol, symbols[k], reason: 'token $k');
         expect(verdicts[k].type, _names[want[k]], reason: 'token $k');
         expect(verdicts[k].likelihoodRatio, closeTo(llr[k], 1e-2));

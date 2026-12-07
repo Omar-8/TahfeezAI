@@ -32,12 +32,24 @@ const _margins = {
   'phoneWeak': SoundMargins(error: 2, uncertain: 2),
   'wordFinalVowel': SoundMargins(error: -2.6),
   'fathaBeforeLip': SoundMargins(error: 3, uncertain: 5),
-  'fathaHeavy': SoundMargins(uncertain: 5),
+  'fathaHeavy': SoundMargins(error: 0.5, uncertain: 5),
+  'allahEnding': SoundMargins(error: -2.6),
+  'allahLam': SoundMargins(error: 3, uncertain: 2),
   'stopInFlow': SoundMargins(error: 1),
 };
 
 // FATHA_HEAVY=<margin>: [SoundGroup.fathaHeavy]'s error margin tried.
 final _heavyMargin = double.tryParse(Platform.environment['FATHA_HEAVY'] ?? '');
+
+// ALLAH_ENDING=<margin>: [SoundGroup.allahEnding]'s error margin tried.
+final _allahMargin = double.tryParse(
+  Platform.environment['ALLAH_ENDING'] ?? '',
+);
+
+// ALLAH_LAM=<margin>: [SoundGroup.allahLam]'s error margin tried.
+final _allahLamMargin = double.tryParse(
+  Platform.environment['ALLAH_LAM'] ?? '',
+);
 
 void main(List<String> args) {
   final tag = args[0];
@@ -55,9 +67,15 @@ void main(List<String> args) {
           if (_margins.containsKey(g.name))
             g: g.name == 'fathaHeavy' && _heavyMargin != null
                 ? SoundMargins(error: _heavyMargin!, uncertain: 5)
+                : g.name == 'allahLam' && _allahLamMargin != null
+                ? SoundMargins(error: _allahLamMargin!, uncertain: 2)
+                : g.name == 'allahEnding' && _allahMargin != null
+                ? SoundMargins(error: _allahMargin!, uncertain: 5)
                 : _margins[g.name]!,
       },
       qalqalaError: -1.5,
+      qalqalaInWord:
+          double.tryParse(Platform.environment['QALQALA_IN_WORD'] ?? '') ?? 3,
       ghunnahHold: 1.5,
     ),
   );

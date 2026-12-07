@@ -522,6 +522,23 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     return best;
   }
 
+  /// The word being placed at a pause was cut off by the audio's end.
+  bool _cutAtPause = false;
+
+  /// Whether any of the last 3 frames heard is speech (the likeliest sound
+  /// not the blank): a pause ends in silence, not inside a word (a one-frame
+  /// blank inside «ٱللَّهَ»'s madd ended the owner's chunk, 3:199).
+  bool _speechAtEnd() {
+    for (
+      var f = math.max(_frames.start, _frames.end - 3);
+      f < _frames.end;
+      f++
+    ) {
+      if (!_frames.isBlank(f)) return true;
+    }
+    return false;
+  }
+
   /// Whether the sound before [fit] may be passed over: 2 frames, or less
   /// than an extra word's before a close fit.
   bool _leadIn(_Fit fit) =>
@@ -580,7 +597,12 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
           f.coverage >= 0.8 &&
           f.cost <= config.pauseFollowCost) {
         _log('at a pause: ${_fmt(next)} (cost ${f.cost.toStringAsFixed(2)})');
-        return _emit(f, start, flush);
+        _cutAtPause = _speechAtEnd();
+        try {
+          return _emit(f, start, flush);
+        } finally {
+          _cutAtPause = false;
+        }
       }
       // …or the rest of the ayah (two or three words), its last word heard
       // clearly: the short words before it said quickly or softly. The model
@@ -1477,6 +1499,14 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
           : w.cost > config.followCost
           ? 0.6
           : (1 - w.cost / (2 * config.wrongWordCost)).clamp(0.75, 1.0);
+      // Placed at a "pause" with speech running on to the audio's end: the
+      // word cut off by the chunk, its fit no measure of how it was said —
+      // left to the pronunciation check (a held ghunnah heard as a pause,
+      // the owner's «إِنَّ ٱللَّهَ», 3:199: «ٱللَّه» fitted to its first
+      // half, cost 1.43, marked wrong; 2026-12-07).
+      if (_cutAtPause && similarity < 0.75 && w.cost < config.wrongWordCost) {
+        similarity = 0.75;
+      }
       if (similarity < 0.75 &&
           w.cost < _joinedHamdCost &&
           _joinedOnFromBasmala(w.words.first, from + w.start)) {

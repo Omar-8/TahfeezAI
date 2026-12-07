@@ -85,6 +85,78 @@ const _sessions = <_Session>[
           'يَوْمَ ٱلْقِيَامَةِ: a fatha before the article\'s lām, then ق',
     },
   ),
+  (
+    tag: 'owner1206_app',
+    note: '12-06 12:37 Al-Imran 92–108 (pages 62–63)',
+    fixed: {
+      '3:97:9': 'ءَامِنًا وَلِلَّهِ: the merged و\'s first half heard as ه',
+      '3:103:4': 'جَمِيعًا وَلَا: the fatha before the merged و heard -u',
+      '3:103:13': 'كُنتُمْ أَعْدَآءً: the hamza after م heard as ف',
+    },
+  ),
+  (
+    tag: 'owner1206b_app',
+    note: '12-06 12:45 Al-Imran 109–123',
+    fixed: {
+      '3:120:6': 'تُصِبْكُمْ: a qalqala inside the word',
+      '3:123:4': 'بِبَدْرٍ: a qalqala inside the word',
+    },
+  ),
+  (
+    tag: 'owner1206c_app',
+    note: '12-06 12:50 Al-Imran 124–140 (pages 66–67)',
+    fixed: {
+      '3:133:9': 'وَٱلْأَرْضُ: its hamza heard as خ',
+      '3:134:10': 'ٱلنَّاسِ ۗ: a quick stop (3 frames, blank 60–89%)',
+      '3:137:13': 'ٱلْمُكَذِّبِينَ: its م heard as the article\'s ل',
+      '3:140:21': 'وَٱللَّهُ: Allah\'s doubled lām heard single',
+    },
+  ),
+  (
+    tag: 'owner1207_app',
+    note: '12-07 20:34 Al-Imran 166–180',
+    fixed: {
+      '3:167:18': 'ۗ هُمْ: its ه after a stop heard as ل',
+      '3:172:3': 'لِلَّهِ: its ل heard as ت',
+      '3:172:10': 'لِلَّذِينَ: a glottal onset heard as ء',
+      '3:179:9': 'عَلَيْهِ: its ه heard as the ي before it',
+      '3:179:18': 'لِيُطْلِعَكُمْ: its ل after the qalqala ط heard as ج',
+      '3:179:30': 'وَرُسُلِهِۦ ۚ: a stop, the piece running on into وَإِن',
+    },
+  ),
+  (
+    tag: 'owner1207b_app',
+    note: '12-07 20:52 Al-Imran 181–186',
+    fixed: {
+      '3:186:14': 'ٱلَّذِينَ أَشْرَكُوٓا۟: the heavy fatha on ر heard -u (3.9)',
+    },
+  ),
+  (
+    tag: 'owner1207c_app',
+    note: '12-07 20:55 Al-Imran 187–194 (page 75)',
+    fixed: {
+      '3:187:7': 'ٱلْكِتَٰبَ: its qalqala ب heard doubled',
+      '3:193:6': 'يُنَادِى لِلْإِيمَٰنِ: its ل heard as the د before',
+    },
+  ),
+  (
+    tag: 'owner1207d_app',
+    note: '12-07 20:57 Al-Imran 195–200 (page 76)',
+    fixed: {},
+  ),
+  (
+    tag: 'owner1207e_app',
+    note: '12-07 21:00 An-Nisa 1–19',
+    fixed: {
+      '4:12:85': 'مِّنَ ٱللَّهِ ۗ وَٱللَّهُ: its kasra rounded for the و',
+      '4:12:86': 'وَٱللَّهُ: its و run into the kasra before',
+    },
+  ),
+  (
+    tag: 'owner1207f_app',
+    note: '12-07 21:09 An-Nisa 20–23 (page 81)',
+    fixed: {},
+  ),
 ];
 
 String _ref(String word) {

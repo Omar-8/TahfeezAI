@@ -107,6 +107,15 @@ enum SoundGroup {
   /// the short vowel like a damma (the owner's «يَكْفُرُونَ بِـَٔايَـٰتِ» and
   /// «ذَٰلِكَ بِأَنَّهُمْ», 3:21 and 3:24, said right, heard -u at 5.6 / 3.6;
   /// 2026-12-05). Judged more strictly than [wordFinalVowel].
+  ///
+  /// Also before «و»: a word's last kasra heard as a damma or not at all,
+  /// and «وَ»'s own fatha heard missing (the «و» run into the vowel before
+  /// it) — «مِّنَ ٱللَّهِ ۗ وَٱللَّهُ», the owner's 4:12, said right, 3.1–3.6;
+  /// 2026-12-07. On the test sets (`pack_flags`) no real mistake lost
+  /// (QuranMB 919, Al-Ikhlas 365), correct words flagged Tarteel users'
+  /// 200 -> 199, unseen Juz 30 reciters' 1548 -> 1546. (Not Allah's ending
+  /// heard as a fatha before «و»: QuranMB 919 -> 905, a common real
+  /// mistake; nor «وَ»'s fatha after a fatha, 53:60.)
   fathaBeforeLip,
 
   /// A fatha heard as a damma beside a heavy sound: on a heavy letter
@@ -117,6 +126,18 @@ enum SoundGroup {
   /// Judged as a vowel inside a word is (not with a case ending's lower
   /// margin).
   fathaHeavy,
+
+  /// The last vowel of «ٱللَّهِ» / «ٱللَّهُ» heard as a fatha: the long ā
+  /// before its short «ه» carries into the vowel (the owner's 1:2, 3:68,
+  /// 3:87, 3:98 said right, heard -a at 1.1–6.1; 2026-12-06). Judged more
+  /// strictly than [wordFinalVowel] («ٱللَّهَ» for «ٱللَّهِ» is still a
+  /// mistake when clear).
+  allahEnding,
+
+  /// The doubled lām of «ٱللَّه» heard single: its heavy, held lām said
+  /// right reads to the model as one (the owner's 3:86, 3:121, 3:140 at
+  /// 4.0–5.2, said right; 2026-12-06).
+  allahLam,
 
   /// A word's last vowel after a qalqala letter heard as a stop on the
   /// letter (its echo) though the next word follows at once.
@@ -133,23 +154,37 @@ enum SoundGroup {
     final t = ts[k];
     switch (type) {
       case RecitationErrorType.shaddaError:
+        if (_allahLam(ts, k)) return allahLam;
+        // A qalqala letter heard doubled: its burst taken for a second one
+        // («ٱلْكِتَٰبَ لَتُبَيِّنُنَّهُۥ», 3:187, said right, 3.9;
+        // 2026-12-07).
+        if (!t.geminate && _qalqala.contains(t.symbol)) return qalqala;
         return _relativeLam(ts, k) ? relativeLam : shadda;
       case RecitationErrorType.missingVowel
           when heard != null && heard == phoneticClassOf('ڇ'):
         return stopInFlow;
+      case RecitationErrorType.missingVowel
+          when _intoW(ts, k) || _wRunIn(ts, k):
+        return fathaBeforeLip;
       case RecitationErrorType.missingVowel:
         return t.unitFinalVowel ? finalVowel : reducedVowel;
+      case RecitationErrorType.wrongVowel
+          when heard == phoneticClassOf('َ') && _allahEnding(ts, k):
+        return allahEnding;
       case RecitationErrorType.wrongVowel:
         final dark =
             t.symbol == 'َ' &&
             heard == phoneticClassOf('ُ') &&
             _besideHeavy(ts, k);
         for (var j = k + 1; j < ts.length; j++) {
-          if (ts[j].word != t.word) {
+          // A tanween merged into the next word's letter (idghām:
+          // «جَمِيعًا وَلَا» as «جَمِيعَوَّلَا»): that letter's first half
+          // ends the word, so the vowel is still the word's last.
+          if (ts[j].word != t.word || _tanweenMerged(ts[j])) {
             final lip =
-                t.symbol == 'َ' &&
                 heard == phoneticClassOf('ُ') &&
-                'بمو'.contains(ts[j].symbol);
+                (t.symbol == 'َ' && 'بمو'.contains(ts[j].symbol) ||
+                    t.symbol == 'ِ' && ts[j].symbol == 'و');
             return lip
                 ? fathaBeforeLip
                 : dark
@@ -173,6 +208,38 @@ enum SoundGroup {
         if (_similar.contains('$a$b') || _similar.contains('$b$a')) {
           return similarLetter;
         }
+        // A hamza right after a closing lip («كُنتُمْ أَعْدَآءً»): the lips'
+        // release heard as «ف» (the owner's 3:103, said right, 5.0;
+        // 2026-12-06).
+        if (a == 'ء' && b == 'ف' && _afterLip(ts, k)) return similarLetter;
+        // The weak, breathy «ه» heard as the sound before it («عَلَيْهِ»,
+        // «فَضْلِهِۦ هُوَ» as «ي»), or starting a word as a sonorant
+        // («ۗ هُمْ لِلْكُفْرِ» as «ل») — the owner's 3:179, 3:180, 3:167,
+        // said right, 4.2–6.5; 2026-12-07. (Not any sonorant: «لَيْلَةً»'s
+        // «ة» said «ي» is QuranMB's real mistake, 7:142.)
+        if (a == 'ه' &&
+            (b == _soundBefore(ts, k) || (t.letter == 0 && 'لن'.contains(b)))) {
+          return similarLetter;
+        }
+        // A letter after a sākin qalqala letter heard as another one: the
+        // echo's burst («لِيُطْلِعَكُمْ»: «ل» as «ج», 5.3; 2026-12-07).
+        if (_qalqala.contains(b) && _afterQalqala(ts, k)) return similarLetter;
+        // A word's first letter heard as a hamza: a glottal onset when
+        // starting afresh («لِلَّذِينَ», 3:172, 5.2; 2026-12-07). Not after
+        // a hamzat al-wasl (its letter not the word's first): said there,
+        // in flow, it is a mistake (QuranMB's «عَنِ ٱلْجَٰهِلِينَ», 7:199).
+        // A word's first letter heard as the last letter of the word before:
+        // its sound carried over the boundary («يُنَادِى لِلْإِيمَٰنِ», 3:193:
+        // «ل» as «د», 8.1; 2026-12-07). Not a hamza: dropped, the words
+        // joined, it is a mistake (Al-Ikhlas learners' «كُفُوًا أَحَدٌ»).
+        if (a != 'ء' &&
+            (k == 0 || ts[k - 1].word != t.word) &&
+            b == _lastLetterBefore(ts, k)) {
+          return similarLetter;
+        }
+        if (b == 'ء' && t.letter == 0 && (k == 0 || ts[k - 1].word != t.word)) {
+          return similarLetter;
+        }
         final next = k + 1 < ts.length ? ts[k + 1] : null;
         final sakin =
             next == null ||
@@ -187,6 +254,112 @@ enum SoundGroup {
   }
 
   static const _heavy = 'خصضغطقظر';
+
+  /// [ts]`[k]` a word's last vowel, the next word beginning with «و».
+  static bool _intoW(List<PhoneticToken> ts, int k) {
+    if (ts[k].kind != PhoneticTokenKind.vowel) return false;
+    for (var j = k + 1; j < ts.length; j++) {
+      if (ts[j].kind == PhoneticTokenKind.marker) continue;
+      return ts[j].word != ts[k].word && ts[j].symbol == 'و';
+    }
+    return false;
+  }
+
+  /// [ts]`[k]` the vowel of a word's first «و», the word before ending in
+  /// a kasra or damma (run into a glide: «ٱللَّهِ وَ»). Not after a fatha:
+  /// «تَضْحَكُونَ وْلَا» is QuranMB's real mistake (53:60).
+  static bool _wRunIn(List<PhoneticToken> ts, int k) {
+    if (k < 2 || ts[k].kind != PhoneticTokenKind.vowel) return false;
+    final w = ts[k - 1];
+    return w.symbol == 'و' &&
+        ts[k - 2].word != w.word &&
+        'ُِ'.contains(ts[k - 2].symbol);
+  }
+
+  /// A tanween's token merged into the next word's first letter (idghām).
+  static bool _tanweenMerged(PhoneticToken t) =>
+      t.kind == PhoneticTokenKind.consonant &&
+      t.symbol != 'ن' &&
+      'ًٌٍ'.contains(t.sourceChar);
+
+  /// [ts]`[k]` the last vowel of «ٱللَّه» («للَاه» then the vowel), its
+  /// word's last sound.
+  static bool _allahEnding(List<PhoneticToken> ts, int k) {
+    String at(int i) => i >= 0 && i < ts.length ? ts[i].symbol : '';
+    if (at(k - 1) != 'ه' ||
+        at(k - 2) != 'ا' ||
+        at(k - 3) != 'َ' ||
+        at(k - 4) != 'ل' ||
+        at(k - 5) != 'ل') {
+      return false;
+    }
+    for (var j = k + 1; j < ts.length; j++) {
+      if (ts[j].word != ts[k].word) return true;
+      if (ts[j].kind != PhoneticTokenKind.marker) return false;
+    }
+    return true;
+  }
+
+  /// [ts]`[k]` a lām of «ٱللَّه» («ل» «ل» «َ» «ا» «ه»).
+  static bool _allahLam(List<PhoneticToken> ts, int k) {
+    String at(int i) => i >= 0 && i < ts.length ? ts[i].symbol : '';
+    for (final first in [k - 1, k]) {
+      if (at(first) == 'ل' &&
+          at(first + 1) == 'ل' &&
+          at(first + 2) == 'َ' &&
+          at(first + 3) == 'ا' &&
+          at(first + 4) == 'ه') {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// The letter heard just before [ts]`[k]` (vowels and markers passed
+  /// over; a long «ۦ» / «ۥ» as «ي» / «و»), or `null`.
+  static String? _soundBefore(List<PhoneticToken> ts, int k) {
+    for (var j = k - 1; j >= 0; j--) {
+      final s = ts[j].symbol;
+      if (s == 'ۦ') return 'ي';
+      if (s == 'ۥ') return 'و';
+      if (ts[j].kind == PhoneticTokenKind.consonant) return s;
+      if (ts[j].kind == PhoneticTokenKind.vowel ||
+          ts[j].kind == PhoneticTokenKind.marker) {
+        continue;
+      }
+      return null;
+    }
+    return null;
+  }
+
+  /// The last letter of the word before [ts]`[k]`'s, or `null`.
+  static String? _lastLetterBefore(List<PhoneticToken> ts, int k) {
+    for (var j = k - 1; j >= 0; j--) {
+      if (ts[j].word == ts[k].word) continue;
+      if (ts[j].kind == PhoneticTokenKind.consonant) return ts[j].symbol;
+    }
+    return null;
+  }
+
+  /// [ts]`[k]` right after a sākin qalqala letter (its echo marker between).
+  static bool _afterQalqala(List<PhoneticToken> ts, int k) {
+    for (var j = k - 1; j >= 0; j--) {
+      if (ts[j].kind == PhoneticTokenKind.marker) continue;
+      return ts[j].kind == PhoneticTokenKind.consonant &&
+          _qalqala.contains(ts[j].symbol);
+    }
+    return false;
+  }
+
+  /// The sound before [ts]`[k]` (markers aside) a lip consonant (ب م).
+  static bool _afterLip(List<PhoneticToken> ts, int k) {
+    for (var j = k - 1; j >= 0; j--) {
+      if (ts[j].kind == PhoneticTokenKind.marker) continue;
+      return ts[j].kind == PhoneticTokenKind.consonant &&
+          'بم'.contains(ts[j].symbol);
+    }
+    return false;
+  }
 
   /// The vowel [ts]`[k]` on a heavy letter, or followed by one (the next
   /// letter, a long vowel or markers between), or by the lām of «ٱللَّه»
@@ -243,7 +416,7 @@ enum SoundGroup {
   /// ث س, ظ ز; ج د; the sonorants ل ن ر; the labials ب م.
   static const _similar = {
     'كء', 'فت', 'فث', 'تث', 'ذد', 'ذز', 'ثس', 'ظز', 'جد', //
-    'لن', 'لر', 'نر', 'بم',
+    'لن', 'لر', 'نر', 'بم', 'لم', 'لت',
   };
   static const _qalqala = 'قطبجد';
 
@@ -252,7 +425,7 @@ enum SoundGroup {
   /// flags on correct recitation (2026-10-21; owner's decision to judge them
   /// more leniently). ث→ت and ل→ن are [similarLetter]s, already at +4.
   static const _phoneWeak = {
-    'حه', 'ضد', 'قك', 'ءي', 'ني', 'كق', 'خف', 'ظض', 'لذ', //
+    'حه', 'ضد', 'قك', 'ءي', 'ني', 'كق', 'خف', 'ظض', 'لذ', 'ءخ', //
   };
 }
 
@@ -311,6 +484,7 @@ class AcousticThresholds {
     this.sounds = const {},
     this.tajweed = true,
     this.qalqalaError = 3,
+    this.qalqalaInWord = 0,
     this.maddShare = QuranAcousticVerifier.maddShortShare,
     this.mistakeEntropy,
     this.ghunnahHold,
@@ -359,6 +533,11 @@ class AcousticThresholds {
   /// left the echo out and 5% of those who did it.)
   final double qalqalaError;
 
+  /// Added to [qalqalaError] for a qalqala letter inside its word (another
+  /// letter of the word after it: «بَدْرٍ», «تُصِبْكُمْ»): its echo there is
+  /// a brief one, before the next letter, and harder to hear.
+  final double qalqalaInWord;
+
   /// Judge tajweed: a merged or hidden nūn / mīm (idghām, ikhfāʾ, iqlāb)
   /// said plainly is a mistake. Off: only the letters and vowels count.
   final bool tajweed;
@@ -402,6 +581,7 @@ class AcousticThresholds {
     Map<SoundGroup, SoundMargins>? sounds,
     bool? tajweed,
     double? qalqalaError,
+    double? qalqalaInWord,
     double? maddShare,
     double? mistakeEntropy,
     double? ghunnahHold,
@@ -419,6 +599,7 @@ class AcousticThresholds {
     sounds: sounds ?? this.sounds,
     tajweed: tajweed ?? this.tajweed,
     qalqalaError: qalqalaError ?? this.qalqalaError,
+    qalqalaInWord: qalqalaInWord ?? this.qalqalaInWord,
     maddShare: maddShare ?? this.maddShare,
     mistakeEntropy: mistakeEntropy ?? this.mistakeEntropy,
     ghunnahHold: ghunnahHold ?? this.ghunnahHold,
@@ -592,6 +773,17 @@ class QuranAcousticVerifier {
     if (aligned.isNotEmpty && !openEnd) {
       pauseAfter.add(aligned.last);
       stopAfter.add(aligned.last);
+    } else if (aligned.isNotEmpty &&
+        _trailingStop(
+          frames,
+          expected,
+          spans,
+          aligned.last,
+          pauses[aligned.last],
+        )) {
+      // A piece cut after its last word, mid-ayah: a stop there when silence
+      // follows (the owner's «وَرُسُلِهِۦ ۚ», 3:179, then 280 ms of silence).
+      pauseAfter.add(aligned.last);
     }
     final starts = <int>{
       for (var i = 0; i + 1 < aligned.length; i++)
@@ -900,8 +1092,54 @@ class QuranAcousticVerifier {
   /// counts from the end of the vowel that is dropped at the stop).
   static const shortStopFrames = 2;
 
+  /// …or this many frames where silence is the likeliest sound, if less
+  /// sure (120 ms: the owner's «ٱلنَّاسِ ۗ وَٱللَّهُ», 3:134, its kasra not
+  /// heard at all, then blank at 72 / 89 / 60%; 2026-12-06). On the test
+  /// sets (`pack_flags`, against none): real mistakes caught QuranMB 920 ->
+  /// 919, Al-Ikhlas 366 -> 365; correct words flagged unseen Juz 30
+  /// reciters' 1561 -> 1559, QDAT's 944 -> 943, others unchanged (4 frames:
+  /// all unchanged but QDAT's).
+  static const shortStopBlankFrames = 3;
+
   /// log(0.95): a frame the model hears as silence for a short stop.
   static const _silentLogP = -0.0513;
+
+  /// Whether unit [u], the last of a piece cut mid-ayah, ends at a stop:
+  /// after the last sound its waqf form keeps, [AcousticThresholds
+  /// .pauseFrames] of the next [AcousticThresholds.pauseFrames] + 2 frames
+  /// all but certainly silent, none of the dropped sounds heard.
+  bool _trailingStop(
+    AcousticFrames frames,
+    List<PhoneticToken> expected,
+    List<FrameSpan?> spans,
+    int u,
+    PauseForms? forms,
+  ) {
+    final waqf = forms?.waqf;
+    if (waqf == null) return false;
+    final ks = [
+      for (var k = 0; k < expected.length; k++)
+        if (expected[k].unit == u) k,
+    ];
+    final kept = ks.length - waqf.$1 - 1;
+    if (kept < 0) return false;
+    final keptEnd = spans[ks[kept]]?.end;
+    if (keptEnd == null) return false;
+    final need = thresholds.pauseFrames;
+    final until = keptEnd + 1 + need + 2;
+    if (until > frames.frames) return false;
+    final dropped = {for (final k in ks.skip(kept + 1)) expected[k].token};
+    var silent = 0;
+    for (var f = keptEnd + 1; f < until; f++) {
+      var best = ctcBlank;
+      for (var c = 1; c < frames.classes; c++) {
+        if (frames.at(f, c) > frames.at(f, best)) best = c;
+      }
+      if (dropped.contains(best)) return false;
+      if (frames.at(f, ctcBlank) >= _silentLogP) silent++;
+    }
+    return silent >= need;
+  }
 
   /// Whether unit [u] may end at a short stop before frame [next] (the next
   /// unit's start): a reciter may stop at any word (owner, 2026-12-05), and
@@ -936,16 +1174,17 @@ class QuranAcousticVerifier {
     // fluent clips two blank frames came up 163 times, two at 95% 17; the
     // owner's stops 97-98%).
     final dropped = {for (final k in ks.skip(kept + 1)) expected[k].token};
-    var silent = 0;
+    var silent = 0, blank = 0;
     for (var f = keptEnd + 1; f < next; f++) {
       var best = ctcBlank;
       for (var c = 1; c < frames.classes; c++) {
         if (frames.at(f, c) > frames.at(f, best)) best = c;
       }
       if (dropped.contains(best)) return false;
+      if (best == ctcBlank) blank++;
       if (frames.at(f, ctcBlank) >= _silentLogP) silent++;
     }
-    return silent >= shortStopFrames;
+    return silent >= shortStopFrames || blank >= shortStopBlankFrames;
   }
 
   /// A stop inside a sound unit: at least this many silent frames (320 ms;
@@ -1337,14 +1576,24 @@ class QuranAcousticVerifier {
     final llr =
         ctcLogProbability(local, [...before, ...after]) -
         ctcLogProbability(local, [...before, t.token, ...after]);
+    // [t] is the echo (an optional marker) after its letter; inside the
+    // word when the word's next sound is a letter.
+    final next = k + 1 < expected.length ? expected[k + 1] : null;
+    final inWord =
+        next != null &&
+        next.word == t.word &&
+        next.kind == PhoneticTokenKind.consonant;
+    final missing =
+        llr >=
+        thresholds.qalqalaError + (inWord ? thresholds.qalqalaInWord : 0);
     return PhonemeVerdict(
       token: t,
-      type: llr >= thresholds.qalqalaError
+      type: missing
           ? RecitationErrorType.qalqalaMissing
           : RecitationErrorType.correct,
       span: spans[k],
       likelihoodRatio: llr,
-      observed: llr >= thresholds.qalqalaError ? 'NO_QALQALA' : null,
+      observed: missing ? 'NO_QALQALA' : null,
       rule: TajweedRule.qalqala,
     );
   }
@@ -1651,9 +1900,27 @@ class QuranAcousticVerifier {
             ];
     }
     if (t.kind != PhoneticTokenKind.consonant) return const [];
+    // A hamzat al-wasl: said at a start, silent in flow — and a piece may
+    // start on it either way (owner, 2026-12-06: «هُدَى ٱللَّهِ», its «ٱ»
+    // heard as the «د» before, 11.0). Not judged.
+    if (t.sourceChar == 'ٱ') return const [];
     // A letter another merged into (idghām: «مَن يَقُولُ» as «مَيَّقُولُ»):
     // said as that letter, or single, is a tajweed mistake.
     final merged = _mergedFrom(t);
+    // The first half of a letter a nūn or tanween merged into («ءَامِنًا
+    // وَلِلَّهِ»: «ءَامِنَوْوَلِلَّاهِ»): said as its nūn is the mistake; any
+    // other letter heard there is the merged sound's nasal blur (owner,
+    // 2026-12-06: heard «ه» at 7.8). Its doubling is judged on the second.
+    if (merged != null && merged != t.token && !t.geminate) {
+      return [
+        _Alternative(
+          RecitationErrorType.wrongLetter,
+          quranPhoneticVocabulary[merged],
+          [merged],
+          rule: TajweedRule.idgham,
+        ),
+      ];
+    }
     if (t.geminate) {
       return [
         _Alternative(

@@ -352,6 +352,21 @@ class AcousticVerificationController
     thresholds: calibratedThresholds,
   );
 
+  /// A streaming model's quick check: the ayah check's, but Allah's last
+  /// vowel heard as a fatha marked live only at 6.6 (the owner's correct
+  /// «ٱللَّهِ» marked and alerted live at 1.1–6.1, every time withdrawn by
+  /// the ayah check; 2026-12-06). The ayah check keeps it at a case
+  /// ending's 1.0: QuranMB's real «ٱللَّهَ» for «ٱللَّهُ» score 1–7 (at 3.6
+  /// in both checks, 6 fewer of its real mistakes caught; at 6.6, 15).
+  final _streamingQuickVerifier = QuranAcousticVerifier(
+    thresholds: calibratedThresholds.copyWith(
+      sounds: {
+        ...calibratedThresholds.sounds,
+        SoundGroup.allahEnding: const SoundMargins(error: 3, uncertain: 5),
+      },
+    ),
+  );
+
   /// The on-device model's calibration (`tool/acoustic_verification/model_work`):
   /// a mistake needs a margin of 4 (vowels, letters, shadda) or 3 (sukun,
   /// missing vowel). Shadda / sukun / missing vowel were 2 / 1 / 1 (v2.2, chosen
@@ -465,7 +480,22 @@ class AcousticVerificationController
     // correct words flagged on RetaSy's amateurs 153 / 150 / 148 / 147 (152),
     // unseen Juz 30 reciters' 1620 / 1615 / 1613 / 1610 (1614). At 0 no real
     // mistake is lost (at 3, six: «إِبْرَٰهِـۧمُ رَبُّهُۥ» among them).
-    SoundGroup.fathaHeavy: SoundMargins(uncertain: 5),
+    // At 0.5 since 2026-12-07 (the owner's «أَشْرَكُوٓا۟», 3:186, said
+    // right, 3.9): real mistakes caught unchanged (QuranMB 919, Al-Ikhlas
+    // 365), correct words flagged RetaSy's 145 -> 144, unseen Juz 30
+    // reciters' 1551 -> 1548 (at 1: QuranMB 918).
+    SoundGroup.fathaHeavy: SoundMargins(error: 0.5, uncertain: 5),
+    // Allah's last vowel heard as a fatha: a case ending's (the quick check
+    // judges it more strictly, [_streamingQuickVerifier]).
+    SoundGroup.allahEnding: SoundMargins(error: -2.6),
+    // Allah's doubled lām heard single: a mistake only at 6.6 (the owner's
+    // correct 3:86, 3:121, 3:140 at 4.0–5.2, 2026-12-06). With ل→م as
+    // similar letters and ء→خ as phone-weak (the owner's «ٱلْمُكَذِّبِينَ»
+    // 4.8, «وَٱلْأَرْضُ» 5.6): on the test sets (`pack_flags`) no real
+    // mistake lost (QuranMB 919, Al-Ikhlas 365), correct words flagged
+    // RetaSy's 146 -> 145, Tarteel users' 203 -> 202, unseen Juz 30
+    // reciters' 1559 -> 1556, Al-Ikhlas's 59 -> 58 (+0 / +2 / +3 alike).
+    SoundGroup.allahLam: SoundMargins(error: 3, uncertain: 2),
     SoundGroup.stopInFlow: SoundMargins(error: 1),
   };
 
@@ -483,7 +513,9 @@ class AcousticVerificationController
     SoundGroup.similarLetter: SoundMargins(error: 4),
     SoundGroup.phoneWeak: SoundMargins(error: 2, uncertain: 2),
     SoundGroup.fathaBeforeLip: SoundMargins(error: 3, uncertain: 5),
-    SoundGroup.fathaHeavy: SoundMargins(uncertain: 5),
+    SoundGroup.fathaHeavy: SoundMargins(error: 0.5, uncertain: 5),
+    SoundGroup.allahEnding: SoundMargins(error: 3, uncertain: 5),
+    SoundGroup.allahLam: SoundMargins(error: 3, uncertain: 2),
     SoundGroup.stopInFlow: SoundMargins(error: 2),
   };
 
@@ -528,6 +560,7 @@ class AcousticVerificationController
           sukunError: _streaming ? streamingMinorError : null,
           missingVowelError: _streaming ? streamingMinorError : null,
           qalqalaError: _streaming ? streamingQalqalaError : null,
+          qalqalaInWord: _streaming ? streamingQalqalaInWord : null,
           ghunnahHold: _streaming ? streamingGhunnahHold : null,
         ),
         settings.strictness,
@@ -627,6 +660,17 @@ class AcousticVerificationController
   /// (+2.75, -0.12, -1.16), «ٱلْفَلَقْ» and «خَلَقْ» not (-3.74, -4.98: his
   /// strong echo, missed, still scores like others' correct one).
   static const streamingQalqalaError = -1.5;
+
+  /// A qalqala letter inside its word («بِبَدْرٍ», «تُصِبْكُمْ», «تَبْيَضُّ»)
+  /// needs 3 more (1.5): its brief echo before the next letter was marked
+  /// missing on the owner's correct recitation at -0.8–1.0 (2026-12-06).
+  /// On the test sets (`pack_flags`, +0 / +3 / +4.5): correct words flagged
+  /// on Tarteel users' 210 / 203 / 202, unseen Juz 30 reciters' 1612 /
+  /// 1561 / 1535, RetaSy's amateurs 148 / 146 / 145; Al-Ikhlas learners'
+  /// missing echoes caught 366 unchanged; QuranMB's mistaken words flagged
+  /// 946 / 920 / 899 (its mistakes are letters and vowels: those were
+  /// marked only by a qalqala echo heard missing).
+  static const streamingQalqalaInWord = 3.0;
 
   /// A ghunnah not held (a tajweed rule, on by default: the owner's
   /// decision after testing it, 2026-10-25), at 1.5. v3.7 at the app's settings (`ghunnah_check.dart`): the
@@ -835,7 +879,7 @@ class AcousticVerificationController
         (_audio == null ||
             _pieceFloor == null ||
             _silentAfter(_piece.last.end))) {
-      _sendPlaced(_piece, paused: true);
+      _sendPlaced(_piece, paused: true, until: _stopAfter(_piece.last.end));
       _piece = [];
     }
     if (event.paused) _pieceJoinedStart = false;
@@ -858,6 +902,38 @@ class AcousticVerificationController
       return null;
     }
     return (last + w.start) ~/ 2;
+  }
+
+  /// When speech follows the silence after frame [end] within the piece's
+  /// margin, the frame halfway through that silence: the piece ends there,
+  /// not inside the next words (the owner's «وَرُسُلِهِۦ ۚ وَإِن», 3:179 —
+  /// its kasra and ṣila aligned to «إِن»'s, a stop judged as said on;
+  /// 2026-12-07). `null`: silence to the margin's end, or no frames.
+  static const _stopAfterFrames = 6;
+
+  int? _stopAfter(int end) {
+    final store = _inference?.store;
+    if (store == null) return null;
+    final from = end + 1;
+    final slice = store.slice(
+      math.max(store.start, from),
+      math.min(store.end, from + _pieceMargin),
+    );
+    if (slice == null) return null;
+    final frames = slice.frames;
+    for (var f = 0; f < frames.frames; f++) {
+      var best = ctcBlank;
+      for (var c = 1; c < frames.classes; c++) {
+        if (frames.at(f, c) > frames.at(f, best)) best = c;
+      }
+      if (best == ctcBlank) continue;
+      // Sound before a stop's length of silence (240 ms): the word's own
+      // tail — a stop consonant's closure («لَّدُنكَ»'s ك, 3:38) is silent
+      // for a few frames before its burst.
+      if (f < _stopAfterFrames) return null;
+      return from + f ~/ 2;
+    }
+    return null;
   }
 
   /// Whether the frames between [from] and [to] hold [run] silent frames in
@@ -1167,7 +1243,11 @@ class AcousticVerificationController
     // A streaming model's frames are as good for one word as for its ayah:
     // its quick check is judged as fully.
     final verifier = _withTajweed(
-      job.quick && !_streaming ? _quickVerifier : _verifier,
+      job.quick
+          ? _streaming
+                ? _streamingQuickVerifier
+                : _quickVerifier
+          : _verifier,
     );
     final verdicts = verifier.verify(
       frames,

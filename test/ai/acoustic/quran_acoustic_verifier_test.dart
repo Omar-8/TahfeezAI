@@ -277,6 +277,59 @@ void main() {
     expect(heard(lastVowel(1), 'ُ'), SoundGroup.wordFinalVowel);
   });
 
+  test('«ٱللَّهِ» before «وَ»: its kasra rounded or run into the «و», and '
+      '«وَ»\'s fatha (owner, 2026-12-07)', () {
+    // 4:12 «… وَصِيَّةً مِّنَ ٱللَّهِ ۗ وَٱللَّهُ عَلِيمٌ حَلِيمٌ».
+    final ts = reference.ayah(4012);
+    final allah = ts.lastIndexWhere(
+      (t) => t.word.wordIndex == 84 && t.kind == PhoneticTokenKind.vowel,
+    );
+    final wa = ts.indexWhere(
+      (t) => t.word.wordIndex == 85 && t.kind == PhoneticTokenKind.vowel,
+    );
+    SoundGroup? of(int k, RecitationErrorType type, String? heard) =>
+        SoundGroup.of(
+          ts,
+          k,
+          type,
+          heard == null ? null : phoneticClassOf(heard),
+        );
+    expect(ts[allah].symbol, 'ِ');
+    expect(ts[wa - 1].symbol, 'و');
+    expect(
+      of(allah, RecitationErrorType.wrongVowel, 'ُ'),
+      SoundGroup.fathaBeforeLip,
+    );
+    expect(
+      of(allah, RecitationErrorType.missingVowel, 'ڇ'),
+      SoundGroup.stopInFlow, // a stop's echo: its own group
+    );
+    expect(
+      of(allah, RecitationErrorType.missingVowel, null),
+      SoundGroup.fathaBeforeLip,
+    );
+    expect(
+      of(wa, RecitationErrorType.missingVowel, null),
+      SoundGroup.fathaBeforeLip,
+    );
+    // Heard as a fatha: Allah's ending, judged strictly.
+    expect(
+      of(allah, RecitationErrorType.wrongVowel, 'َ'),
+      SoundGroup.allahEnding,
+    );
+    // «وَلَا» after a fatha («تَضْحَكُونَ وَلَا», 53:60): its fatha dropped
+    // is a mistake (QuranMB).
+    final ts2 = reference.ayah(53060);
+    final wa2 = ts2.indexWhere(
+      (t) => t.word.wordIndex == 1 && t.kind == PhoneticTokenKind.vowel,
+    );
+    expect(ts2[wa2 - 1].symbol, 'و');
+    expect(
+      SoundGroup.of(ts2, wa2, RecitationErrorType.missingVowel, null),
+      isNot(SoundGroup.fathaBeforeLip),
+    );
+  });
+
   test('a fatha beside a heavy letter heard as a damma: its own group '
       '(owner, 2026-12-05)', () {
     SoundGroup? heard(List<PhoneticToken> ts, int k) => SoundGroup.of(
@@ -311,6 +364,277 @@ void main() {
     // ending still.
     final a2 = reference.ayah(2002);
     expect(heard(a2, lastFatha(a2, 0)), SoundGroup.wordFinalVowel);
+  });
+
+  group('merged and silent letters (owner, 2026-12-06)', () {
+    SoundGroup? asDamma(List<PhoneticToken> ts, int k) => SoundGroup.of(
+      ts,
+      k,
+      RecitationErrorType.wrongVowel,
+      phoneticClassOf('ُ'),
+    );
+    int first(
+      List<PhoneticToken> ts,
+      int word,
+      bool Function(PhoneticToken) f,
+    ) => ts.indexWhere((t) => t.word.wordIndex == word && f(t));
+
+    test('a tanween merged into و: its fatha is the word\'s last, before a '
+        'lip sound', () {
+      // 3:103 «جَمِيعًا وَلَا», said «جَمِيعَوَّلَا».
+      final a = reference.ayah(3103);
+      final merged = first(a, 3, (t) => t.sourceChar == 'ً' && t.symbol == 'و');
+      expect(merged, greaterThan(0));
+      expect(a[merged - 1].symbol, 'َ');
+      expect(asDamma(a, merged - 1), SoundGroup.fathaBeforeLip);
+    });
+
+    test('a merged letter\'s first half: only its nūn said is a mistake', () {
+      // 3:97 «ءَامِنًا وَلِلَّهِ».
+      final a = reference.ayah(3097);
+      final k = first(a, 8, (t) => t.sourceChar == 'ً' && t.symbol == 'و');
+      expect(k, greaterThan(0));
+      final said = [for (final t in a) t.token];
+      said[k] = phoneticClassOf('ه'); // the nasal blur heard as «ه»
+      expect(
+        verifier.verify(clearFrames(said), a)[k].type,
+        isNot(RecitationErrorType.wrongLetter),
+      );
+      said[k] = phoneticClassOf('ن'); // no idghām: a clear nūn
+      final v = verifier.verify(clearFrames(said), a)[k];
+      expect(v.type, RecitationErrorType.wrongLetter);
+      expect(v.rule, TajweedRule.idgham);
+    });
+
+    test('a clear tanween (izhār) is judged as any letter', () {
+      // 3:144 «مُحَمَّدٌ إِلَّا»: the tanween before a hamza, a plain «ن».
+      final a = reference.ayah(3144);
+      final k = first(a, 1, (t) => t.sourceChar == 'ٌ' && t.symbol == 'ن');
+      expect(a[k].symbol, 'ن');
+      final said = [for (final t in a) t.token];
+      said[k] = phoneticClassOf('ه');
+      expect(
+        verifier.verify(clearFrames(said), a)[k].type,
+        RecitationErrorType.wrongLetter,
+      );
+    });
+
+    test('a hamzat al-wasl is not judged', () {
+      // 3:73 «هُدَى ٱللَّهِ» with the wasl hamza (a piece starting there).
+      final a = reference.ayah(3073);
+      final allah = a.indexWhere((t) => t.word.wordIndex == 10);
+      final hamza = PhoneticToken(
+        token: phoneticClassOf('ء'),
+        kind: PhoneticTokenKind.consonant,
+        unit: a[allah].unit,
+        word: a[allah].word,
+        letter: 0,
+        sourceChar: 'ٱ',
+      );
+      final ts = [...a.sublist(0, allah), hamza, ...a.sublist(allah)];
+      final said = [for (final t in ts) t.token];
+      said[allah] = phoneticClassOf('د');
+      expect(
+        verifier.verify(clearFrames(said), ts)[allah].type,
+        isNot(RecitationErrorType.wrongLetter),
+      );
+    });
+
+    test('Allah\'s last vowel heard as a fatha: its own group', () {
+      // 3:98 «بِـَٔايَـٰتِ ٱللَّهِ».
+      final a = reference.ayah(3098);
+      final k = a.lastIndexWhere(
+        (t) => t.word.wordIndex == 6 && t.symbol == 'ِ',
+      );
+      expect(
+        SoundGroup.of(
+          a,
+          k,
+          RecitationErrorType.wrongVowel,
+          phoneticClassOf('َ'),
+        ),
+        SoundGroup.allahEnding,
+      );
+      // Heard as a damma: before «وَٱللَّهُ», rounded for the «و» (the
+      // owner's 4:12, 2026-12-07); before another letter a case ending.
+      expect(asDamma(a, k), SoundGroup.fathaBeforeLip);
+      final b = reference.ayah(
+        3086,
+      ); // «… شَهِدُوٓا۟ … كَيْفَ يَهْدِى ٱللَّهُ قَوْمًا»
+      final m = b.lastIndexWhere(
+        (t) => t.word.wordIndex == 2 && t.kind == PhoneticTokenKind.vowel,
+      );
+      expect(b[m - 1].symbol, 'ه');
+      expect(
+        SoundGroup.of(
+          b,
+          m,
+          RecitationErrorType.wrongVowel,
+          phoneticClassOf('ِ'),
+        ),
+        SoundGroup.wordFinalVowel,
+      );
+    });
+
+    test('a hamza after a closing lip heard as «ف»: a similar letter', () {
+      // 3:103 «كُنتُمْ أَعْدَآءً».
+      final a = reference.ayah(3103);
+      final k = first(a, 12, (t) => t.symbol == 'ء');
+      SoundGroup? asFa(int k) => SoundGroup.of(
+        a,
+        k,
+        RecitationErrorType.wrongLetter,
+        phoneticClassOf('ف'),
+      );
+      expect(asFa(k), SoundGroup.similarLetter);
+      // After a vowel («فَأَلَّفَ»'s hamza): not.
+      expect(asFa(first(a, 13, (t) => t.symbol == 'ء')), isNull);
+    });
+
+    test('page 67 (owner, 2026-12-06): Allah\'s lām, ل→م, ء→خ', () {
+      // 3:140 «وَٱللَّهُ لَا يُحِبُّ»: its doubled lām heard single.
+      final a140 = reference.ayah(3140);
+      final lam = first(a140, 20, (t) => t.symbol == 'ل' && t.geminate);
+      expect(lam, greaterThan(0));
+      expect(
+        SoundGroup.of(a140, lam, RecitationErrorType.shaddaError, null),
+        SoundGroup.allahLam,
+      );
+      // Not every doubled lām: «ٱلَّذِينَ»'s keeps its own group.
+      final a134 = reference.ayah(3134);
+      final alladhina = first(a134, 0, (t) => t.symbol == 'ل' && t.geminate);
+      expect(
+        SoundGroup.of(a134, alladhina, RecitationErrorType.shaddaError, null),
+        SoundGroup.relativeLam,
+      );
+      SoundGroup? letter(List<PhoneticToken> ts, int k, String heard) =>
+          SoundGroup.of(
+            ts,
+            k,
+            RecitationErrorType.wrongLetter,
+            phoneticClassOf(heard),
+          );
+      // 3:137 «ٱلْمُكَذِّبِينَ»: its «م» heard as the article's «ل».
+      final a137 = reference.ayah(3137);
+      expect(
+        letter(a137, first(a137, 12, (t) => t.symbol == 'م'), 'ل'),
+        SoundGroup.similarLetter,
+      );
+      // 3:133 «وَٱلْأَرْضُ»: its hamza heard as «خ».
+      final a133 = reference.ayah(3133);
+      expect(
+        letter(a133, first(a133, 8, (t) => t.symbol == 'ء'), 'خ'),
+        SoundGroup.phoneWeak,
+      );
+    });
+
+    test('3:166–180 (owner, 2026-12-07): ه, qalqala bursts, onsets', () {
+      SoundGroup? heardAs(List<PhoneticToken> ts, int k, String heard) =>
+          SoundGroup.of(
+            ts,
+            k,
+            RecitationErrorType.wrongLetter,
+            phoneticClassOf(heard),
+          );
+      // «عَلَيْهِ» (3:179): its ه heard as the ي before it.
+      final a179 = reference.ayah(3179);
+      final h = first(a179, 8, (t) => t.symbol == 'ه');
+      expect(heardAs(a179, h, 'ي'), SoundGroup.similarLetter);
+      // «لِيُطْلِعَكُمْ»: the ل after the qalqala ط heard as ج.
+      final l = a179.lastIndexWhere(
+        (t) => t.word.wordIndex == 17 && t.symbol == 'ل',
+      );
+      expect(heardAs(a179, l, 'ج'), SoundGroup.similarLetter);
+      // «لِلَّذِينَ» (3:172) starting with a glottal onset.
+      final a172 = reference.ayah(3172);
+      expect(
+        heardAs(a172, first(a172, 9, (t) => t.symbol == 'ل'), 'ء'),
+        SoundGroup.similarLetter,
+      );
+      // «لِلَّهِ»'s ل heard as ت.
+      expect(
+        heardAs(a172, first(a172, 2, (t) => t.symbol == 'ل'), 'ت'),
+        SoundGroup.similarLetter,
+      );
+      // Still mistakes: a ه heard as another sonorant than the one before
+      // it (QuranMB's «لَيْلَهْ» said «لَيْلَيْ», 7:142), and «ٱلْجَٰهِلِينَ»
+      // with its wasl hamza said in flow (7:199).
+      expect(heardAs(a179, h, 'ل'), isNull);
+      final a199 = reference.ayah(7199);
+      expect(
+        heardAs(a199, first(a199, 6, (t) => t.symbol == 'ل'), 'ء'),
+        isNot(SoundGroup.similarLetter),
+      );
+    });
+
+    test('pages 75–76 (owner, 2026-12-07): a qalqala burst, a carried '
+        'sound', () {
+      // «ٱلْكِتَٰبَ» (3:187): its ب heard doubled — the qalqala group.
+      final a187 = reference.ayah(3187);
+      final ba = a187.lastIndexWhere(
+        (t) => t.word.wordIndex == 6 && t.symbol == 'ب',
+      );
+      expect(
+        SoundGroup.of(a187, ba, RecitationErrorType.shaddaError, null),
+        SoundGroup.qalqala,
+      );
+      // «يُنَادِى لِلْإِيمَٰنِ» (3:193): its ل heard as the د before.
+      final a193 = reference.ayah(3193);
+      final lam = first(a193, 5, (t) => t.symbol == 'ل');
+      expect(
+        SoundGroup.of(
+          a193,
+          lam,
+          RecitationErrorType.wrongLetter,
+          phoneticClassOf('د'),
+        ),
+        SoundGroup.similarLetter,
+      );
+      // Not a hamza: «كُفُوًا أَحَدٌ» joined, its hamza heard as the «ن».
+      final a4 = reference.ayah(112004);
+      final hamza = first(a4, 4, (t) => t.symbol == 'ء');
+      expect(
+        SoundGroup.of(
+          a4,
+          hamza,
+          RecitationErrorType.wrongLetter,
+          phoneticClassOf('ن'),
+        ),
+        isNot(SoundGroup.similarLetter),
+      );
+    });
+
+    test('a qalqala inside its word needs its own margin more', () {
+      // 3:123 «بِبَدْرٍ» (inside the word), «وَلَقَدْ» (its last letter).
+      final a = reference.ayah(3123);
+      final echoes = [
+        for (var k = 0; k < a.length; k++)
+          if (a[k].token == phoneticClassOf('ڇ') && a[k].word.wordIndex <= 3) k,
+      ];
+      expect(echoes.length, 2);
+      final said = [
+        for (final t in a)
+          if (t.token != phoneticClassOf('ڇ')) t.token,
+      ];
+      List<RecitationErrorType> types(double inWord) {
+        final vs = QuranAcousticVerifier(
+          thresholds: AcousticThresholds(
+            qalqalaError: 0,
+            qalqalaInWord: inWord,
+          ),
+        ).verify(clearFrames(said), a);
+        return [for (final k in echoes) vs[k].type];
+      }
+
+      expect(types(0), [
+        RecitationErrorType.qalqalaMissing,
+        RecitationErrorType.qalqalaMissing,
+      ]);
+      expect(types(1000), [
+        RecitationErrorType.qalqalaMissing, // «وَلَقَدْ»: unchanged
+        RecitationErrorType.correct,
+      ]);
+    });
   });
 
   test('a doubled mīm across words said single is idghām into mīm; within '
