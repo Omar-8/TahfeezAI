@@ -845,7 +845,13 @@ class AcousticVerificationController
       // before it would hold the last ayah's end (ٱلرَّحِيمِ's م heard as
       // the first of مَالِكِ's, an extra shadda).
       final floor = _afterStop(w);
-      if (!event.paused) _quick(w, floor: floor);
+      // Not on a word the tracker fitted only roughly (marked wrong): its
+      // sounds were not all heard where it placed it, and the quick check
+      // judged other audio — «مِّنَ ٱللَّهِ ۗ وَٱللَّهُ» with the «و» run into
+      // the kasra before it, a sure «و» heard as the «ن» of «مِّنَ» (15.9)
+      // vibrated (the owner's 4:12, said right; 2026-12-07). Its ayah's
+      // check judges it.
+      if (!event.paused && w.sure) _quick(w, floor: floor);
       if (piece.isNotEmpty &&
           (w.ref.ayahId != piece.last.ref.ayahId ||
               !_after(w.ref, piece.last.ref) ||

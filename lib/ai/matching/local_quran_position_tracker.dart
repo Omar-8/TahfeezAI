@@ -12,7 +12,9 @@ import 'quran_word_corpus.dart';
 import 'recitation_position_matcher.dart';
 
 /// A placed word and the stream frames it was heard in (inclusive).
-typedef WordPlacement = ({WordRef ref, int start, int end});
+/// A word the tracker placed: its stream frames, and whether it fitted as
+/// said right ([sure]: shown as said, not marked wrong).
+typedef WordPlacement = ({WordRef ref, int start, int end, bool sure});
 
 /// What the tracker needs that loads in the background.
 typedef PhonemeResources = ({
@@ -1523,6 +1525,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
           ref: corpus.words[p].ref,
           start: from + w.start,
           end: from + w.end,
+          sure: similarity >= 0.75,
         ));
         _lastPlacedWord = (position: p, end: from + w.end);
       }
