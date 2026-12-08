@@ -424,31 +424,29 @@ Future<void> showSajdahReminder(BuildContext context, WidgetRef ref) {
 /// After one of the first recitations: the tip it calls for, if any, when
 /// the check marked much of it — tajweed checking off, or lenient
 /// strictness (see [recitationHintAfter]). Not the guide's practice, nor
-/// between Follow along's turns.
-Future<RecitationHint?> _recitationHint(
-  BuildContext context,
-  WidgetRef ref,
-) async {
-  if (!ref.read(appTipsEnabledProvider)) return null;
-  if (!ref.read(liveRecognitionEnabledProvider)) return null;
-  if (ref.read(guideProvider) != null) return null;
-  if (ref.exists(followAlongControllerProvider) &&
-      ref.read(followAlongControllerProvider) != null) {
+/// between Follow along's turns. Read through the app's provider container:
+/// the bar can be rebuilt away while it waits (its ref then throws).
+Future<RecitationHint?> _recitationHint(BuildContext context) async {
+  final app = ProviderScope.containerOf(context, listen: false);
+  if (!app.read(appTipsEnabledProvider)) return null;
+  if (!app.read(liveRecognitionEnabledProvider)) return null;
+  if (app.read(guideProvider) != null) return null;
+  if (app.exists(followAlongControllerProvider) &&
+      app.read(followAlongControllerProvider) != null) {
     return null;
   }
-  final storage = ref.read(browserStorageProvider);
+  final storage = app.read(browserStorageProvider);
   // (Tips turned off: none, and none counted as given.)
   if (!await appTipOn(storage, AppTip.tajweedOff)) return null;
   // The last words' checks still arriving: a few seconds at most.
   for (var i = 0; i < 25; i++) {
-    if (ref.read(acousticVerificationControllerProvider).pending == 0) break;
+    if (app.read(acousticVerificationControllerProvider).pending == 0) break;
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    if (!context.mounted) return null;
   }
   return recitationHintAfter(
     storage,
-    ref.read(hifzSettingsProvider),
-    ref.read(hifzControllerProvider.notifier).lastPronunciation(),
+    app.read(hifzSettingsProvider),
+    app.read(hifzControllerProvider.notifier).lastPronunciation(),
   );
 }
 
@@ -608,7 +606,7 @@ class LiveRecitationBar extends ConsumerWidget {
     // its results.
     ref.listen(recitationSessionControllerProvider, (previous, next) {
       if (previous?.isActive != true || next.isActive) return;
-      _sessionHint = _recitationHint(context, ref);
+      _sessionHint = _recitationHint(context);
       ref.read(freshResultsProvider.notifier).set(true);
     });
     // (Kept while the bar is: gone, and reset, with the reader.)
