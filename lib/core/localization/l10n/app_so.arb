@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Addin {number}",
   "prayerExactSub": "U ogolow saacadaha digniinta iyo xasuusinta si addinku u yimaado daqiiqaddiisa, ee uusan dib ugu dhicin dhowr daqiiqo.",
   "prayerExactAllow": "Ogolow",
-  "listenSurahsOf": "{count} suuradood oo ka mid ah 114"
+  "listenSurahsOf": "{count} suuradood oo ka mid ah 114",
+  "riwayah": "Riwaayad",
+  "riwayahWarshNote": "Warsh waxaa lagu muujiyaa aayad aayad, iyadoo leh tirintiisa aayadaha. Turjumaadaha iyo codka waxay raacaan Xafs, hubinta akhriskuna way dansan tahay: Xafs keliya ayay taqaan."
 }

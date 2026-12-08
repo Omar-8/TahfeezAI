@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/storage_providers.dart';
 import '../../../core/theme/quran_text_style.dart';
+import '../../../quran/application/riwayah.dart';
 import '../../../quran/domain/models/quran_refs.dart' show WordRef;
 
 /// How the Mushaf's pages are shown: as printed, or ayah by ayah with
@@ -83,21 +84,28 @@ class ReaderModeController extends Notifier<ReaderMode> {
 
   @override
   ReaderMode build() {
+    // Warsh: Ayah mode (the printed pages are Hafs's).
+    if (ref.watch(riwayahProvider) == Riwayah.warsh) return ReaderMode.ayah;
+    if (_chosen case final chosen?) return chosen;
     _restore();
     return ReaderMode.mushaf;
   }
 
-  /// Set since this started: the saved value, read back after, is older.
-  var _set = false;
+  /// Set or read back since this started (kept over a riwayah's change):
+  /// the saved value, read back after a set, is older.
+  ReaderMode? _chosen;
 
   Future<void> _restore() async {
     final stored = await ref.read(browserStorageProvider).getString(_key);
     final mode = ReaderMode.values.asNameMap()[stored];
-    if (mode != null && ref.mounted && !_set) state = mode;
+    if (mode == null || !ref.mounted || _chosen != null) return;
+    _chosen = mode;
+    if (ref.read(riwayahProvider) != Riwayah.warsh) state = mode;
   }
 
   Future<void> set(ReaderMode mode) async {
-    _set = true;
+    if (ref.read(riwayahProvider) == Riwayah.warsh) return;
+    _chosen = mode;
     state = mode;
     await ref.read(browserStorageProvider).setString(_key, mode.name);
   }

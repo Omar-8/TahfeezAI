@@ -11,6 +11,7 @@ import '../../../core/theme/quran_text_style.dart';
 import '../application/mushaf_word_overlay.dart';
 import '../../../quran/application/ayah_reading_extras.dart';
 import '../../../quran/application/quran_script_code.dart';
+import '../../../quran/application/riwayah.dart';
 import '../../../quran/application/tafsir_library_controller.dart';
 import '../../../quran/application/tafsir_verse_text.dart';
 import '../../../quran/domain/models/ayah_models.dart';
@@ -499,3 +500,41 @@ class _OneTafsir extends ConsumerWidget {
 
 /// Languages written right to left (a translation's or tafsir's own).
 const rtlLanguages = {'ar', 'ur', 'fa', 'he', 'ps', 'sd', 'ug', 'ckb'};
+
+/// An ayah card's reference in another riwayah (Warsh): its surah and the
+/// riwayah's numbers of the ayahs its words are in — Al-Fatihah's basmalah,
+/// not counted there, by name.
+String riwayahAyahLabel(int surahNo, RiwayahAyah ayah) {
+  final last = ayah.ayahOf(ayah.words.length - 1);
+  if (last == 0) return '$surahNo · البسملة';
+  final first = ayah.first == 0 ? 1 : ayah.first;
+  return first == last ? '$surahNo:$last' : '$surahNo:$first–$last';
+}
+
+/// Where one of another riwayah's ayahs ends among a card's words: its
+/// number, ﴿١٢﴾, in that riwayah's font (Warsh's has no U+06DD sign).
+class RiwayahAyahEnd extends StatelessWidget {
+  const RiwayahAyahEnd({
+    super.key,
+    required this.number,
+    required this.color,
+    required this.fontFamily,
+  });
+
+  final int number;
+  final Color color;
+  final String fontFamily;
+
+  @override
+  Widget build(BuildContext context) {
+    const digits = '٠١٢٣٤٥٦٧٨٩';
+    final n = [for (final d in '$number'.split('')) digits[int.parse(d)]]
+        .join();
+    return Text(
+      '﴿$n﴾',
+      key: ValueKey('riwayah-ayah-end-$number'),
+      textDirection: TextDirection.rtl,
+      style: quranTextStyle(color: color, fontFamily: fontFamily, fontSize: 24),
+    );
+  }
+}

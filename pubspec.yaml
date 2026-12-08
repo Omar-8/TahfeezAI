@@ -177,6 +177,11 @@ flutter:
     - assets/fonts/Tajawal-Regular.ttf
     - assets/fonts/Tajawal-Medium.ttf
     - assets/fonts/Tajawal-Bold.ttf
+    # Warsh 'an Nafi': its text over the app's (Hafs) words, and the King Fahd
+    # Complex's Warsh font, which draws its marks (tool/quran_data/
+    # build_warsh.py). Loaded only when Warsh is chosen.
+    - assets/fonts/UthmanicWarsh-v-3.0.ttf
+    - assets/quran/riwayat/warsh.json
     # The same data as ready-made databases (tool/quran_db/
     # build_databases_test.dart): what Android and iOS install — a copy, no
     # import. The JSON datasets above are left out of the Android build

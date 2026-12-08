@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Adhana {number}",
   "prayerExactSub": "Ruhusu kengele na vikumbusho ili adhana ifike kwa wakati wake, si dakika chache baadaye.",
   "prayerExactAllow": "Ruhusu",
-  "listenSurahsOf": "Sura {count} kati ya 114"
+  "listenSurahsOf": "Sura {count} kati ya 114",
+  "riwayah": "Riwaya",
+  "riwayahWarshNote": "Warsh huonyeshwa aya kwa aya, kwa hesabu yake ya aya. Tafsiri na sauti hufuata Hafs, na ukaguzi wa usomaji umezimwa: unajua Hafs pekee."
 }

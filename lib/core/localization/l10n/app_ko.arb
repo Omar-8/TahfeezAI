@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "아잔 {number}",
   "prayerExactSub": "아잔이 몇 분 늦지 않고 정각에 오도록 알람 및 리마인더를 허용하세요.",
   "prayerExactAllow": "허용",
-  "listenSurahsOf": "114개 수라 중 {count}개"
+  "listenSurahsOf": "114개 수라 중 {count}개",
+  "riwayah": "리와야",
+  "riwayahWarshNote": "와르쉬는 고유한 절 번호로 한 절씩 표시됩니다. 번역과 오디오는 하프스를 따르며, 낭송 확인은 꺼집니다: 하프스만 지원합니다."
 }

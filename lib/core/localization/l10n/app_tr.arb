@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Ezan {number}",
   "prayerExactSub": "Ezanın birkaç dakika geç değil, tam vaktinde gelmesi için alarmlara ve hatırlatıcılara izin verin.",
   "prayerExactAllow": "İzin ver",
-  "listenSurahsOf": "114 surenin {count} tanesi"
+  "listenSurahsOf": "114 surenin {count} tanesi",
+  "riwayah": "Rivayet",
+  "riwayahWarshNote": "Verş, kendi ayet numaralarıyla ayet ayet gösterilir. Mealler ve ses Hafs'a göredir ve tilavet kontrolü kapalıdır: yalnızca Hafs'ı bilir."
 }

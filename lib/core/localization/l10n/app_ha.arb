@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Kiran sallah {number}",
   "prayerExactSub": "Ba da izinin ƙararrawa da tunatarwa don kiran sallah ya zo a kan lokaci, ba da jinkirin ’yan mintuna ba.",
   "prayerExactAllow": "Ba da izini",
-  "listenSurahsOf": "Sura {count} cikin 114"
+  "listenSurahsOf": "Sura {count} cikin 114",
+  "riwayah": "Riwaya",
+  "riwayahWarshNote": "Ana nuna Warsh aya-aya, da lambobin ayoyinsa. Fassarori da sauti suna bin Hafs, kuma duba karatu a kashe yake: Hafs kawai ya sani."
 }

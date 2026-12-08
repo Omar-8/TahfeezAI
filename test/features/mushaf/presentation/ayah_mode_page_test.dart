@@ -22,6 +22,7 @@ import 'package:tahfeez_ai/features/mushaf/presentation/mushaf_token_hit_rect.da
 import 'package:tahfeez_ai/features/mushaf/presentation/reader_mode_toggle.dart';
 import 'package:tahfeez_ai/core/theme/quran_text_style.dart';
 import 'package:tahfeez_ai/quran/application/quran_script_code.dart';
+import 'package:tahfeez_ai/quran/application/riwayah.dart';
 import 'package:tahfeez_ai/quran/application/tafsir_selection_controller.dart';
 import 'package:tahfeez_ai/quran/data/import/quran_dataset_importer.dart';
 import 'package:tahfeez_ai/quran/data/quran_database.dart';
@@ -116,6 +117,23 @@ class _PlainView extends AyahViewPreferencesController {
 
 var _font = QuranFont.scheherazade;
 
+class _Warsh extends RiwayahController {
+  @override
+  Riwayah build() => Riwayah.warsh;
+}
+
+/// Warsh over the page: 1:2 runs into the next ayah (one Warsh ayah over
+/// both), which ends after 1:3's first word; 1:3's last word starts the
+/// next.
+const _warsh = RiwayahText(
+  riwayah: Riwayah.warsh,
+  fontFamily: warshFontFamily,
+  ayahs: {
+    1002: RiwayahAyah(words: ['وَرْشٌ', 'أَوَّلُ'], first: 1, ends: []),
+    1003: RiwayahAyah(words: ['ثَانٍ', 'ثَالِثٌ'], first: 1, ends: [0, 1]),
+  },
+);
+
 class _PassagesOn extends MushafPassagesController {
   @override
   bool build() => true;
@@ -133,6 +151,7 @@ void main() {
     int? focus,
     bool settle = true,
     QuranFont quranFont = QuranFont.scheherazade,
+    bool warsh = false,
   }) async {
     _font = quranFont;
     final db = QuranDatabase(NativeDatabase.memory());
@@ -146,6 +165,10 @@ void main() {
         quranDatabaseProvider.overrideWith((ref) => db),
         quranScriptCodeProvider.overrideWith((ref) => testScriptCode),
         ayahViewPreferencesProvider.overrideWith(_PlainView.new),
+        if (warsh) ...[
+          riwayahProvider.overrideWith(_Warsh.new),
+          riwayahTextProvider.overrideWith((ref) async => _warsh),
+        ],
         if (audio != null) ...[
           audioControllerProvider.overrideWithValue(audio),
           defaultMushafProvider.overrideWith((ref) async => null),
@@ -395,6 +418,24 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(onScreen(tester, 'ayah-mode-1003'), isTrue);
+  });
+
+  testWidgets('Warsh: its words, font and ayah numbers over the same cards; '
+      'Ayah mode only', (tester) async {
+    await pump(tester, mode: ReaderMode.mushaf, warsh: true);
+    expect(container.read(readerModeProvider), ReaderMode.ayah);
+    expect(find.byKey(const ValueKey('printed-page')), findsNothing);
+    expect(find.byKey(const ValueKey('reader-mode-toggle')), findsNothing);
+    expect(find.text('وَرْشٌ'), findsOneWidget);
+    expect(find.text('ثَالِثٌ'), findsOneWidget);
+    expect(find.text('lafz'), findsNothing);
+    expect(inkFamily(tester, 1002, 0), warshFontFamily);
+    // Its own numbers: the end of Warsh 1:1 after 1:3's first word, 1:2
+    // after its last; each card's reference by them.
+    expect(find.text('\uFD3F١\uFD3E'), findsOneWidget);
+    expect(find.text('\uFD3F٢\uFD3E'), findsOneWidget);
+    expect(find.text('1:1'), findsOneWidget);
+    expect(find.text('1:1–2'), findsOneWidget);
   });
 
   testWidgets('the Quran font chosen: the words drawn in it', (tester) async {

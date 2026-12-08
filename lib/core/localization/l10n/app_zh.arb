@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "宣礼 {number}",
   "prayerExactSub": "请允许\"闹钟和提醒\"，让宣礼准时响起，而不是晚几分钟。",
   "prayerExactAllow": "允许",
-  "listenSurahsOf": "114 章中的 {count} 章"
+  "listenSurahsOf": "114 章中的 {count} 章",
+  "riwayah": "传述",
+  "riwayahWarshNote": "沃尔什传述按节显示，使用其自己的经节编号。译文和音频按哈夫斯传述，诵读检查已关闭：它只支持哈夫斯。"
 }

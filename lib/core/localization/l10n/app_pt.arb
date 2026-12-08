@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Adhan {number}",
   "prayerExactSub": "Permita alarmes e lembretes para o adhan chegar no minuto certo, não alguns minutos atrasado.",
   "prayerExactAllow": "Permitir",
-  "listenSurahsOf": "{count} de 114 suratas"
+  "listenSurahsOf": "{count} de 114 suratas",
+  "riwayah": "Riwaya",
+  "riwayahWarshNote": "Warsh é mostrado versículo a versículo, com a sua própria numeração. As traduções e o áudio seguem Hafs, e a verificação da recitação fica desligada: só conhece Hafs."
 }

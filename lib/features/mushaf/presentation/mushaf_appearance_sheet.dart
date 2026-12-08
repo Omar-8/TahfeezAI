@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../quran/application/riwayah.dart';
 import '../../../core/ui/settings_search.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
@@ -40,6 +41,13 @@ List<String> _themeWords(AppLocalizations l10n) => [
   for (final a in MushafAppearance.values) mushafAppearanceName(a, l10n),
 ];
 
+List<String> _riwayahWords(AppLocalizations l10n) => [
+  l10n.riwayah,
+  for (final r in Riwayah.values) r.arabicName,
+  'Hafs',
+  'Warsh',
+];
+
 List<String> _passageWords(AppLocalizations l10n) => [
   l10n.mushafPassages,
   l10n.mushafPassagesSub,
@@ -52,6 +60,7 @@ bool mushafAppearanceHits(BuildContext context, String query) {
   return SettingsSearchScope.hits(query, [
     ..._themeWords(l10n),
     ..._passageWords(l10n),
+    ..._riwayahWords(l10n),
   ]);
 }
 
@@ -67,10 +76,13 @@ class MushafAppearanceOptions extends ConsumerWidget {
     final query = SettingsSearchScope.of(context);
     final themes = SettingsSearchScope.hits(query, _themeWords(l10n));
     final passages = SettingsSearchScope.hits(query, _passageWords(l10n));
+    final riwayat = SettingsSearchScope.hits(query, _riwayahWords(l10n));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Hafs or Warsh (both modes: Warsh opens Ayah mode).
+        if (riwayat) ...[const RiwayahChoice(), const Divider(height: 24)],
         // Ayah mode: what each ayah shows.
         if (query.isEmpty && ref.watch(readerModeProvider) == ReaderMode.ayah)
           const AyahViewOptions(),
@@ -121,6 +133,51 @@ class MushafAppearanceOptions extends ConsumerWidget {
             onChanged: (on) =>
                 ref.read(mushafPassagesProvider.notifier).set(on),
           ),
+      ],
+    );
+  }
+}
+
+/// Which riwayah the Quran is read in: Hafs 'an 'Asim (the app's own) or
+/// Warsh 'an Nafi', each named in Arabic in its own font; Warsh's note says
+/// what it changes.
+class RiwayahChoice extends ConsumerWidget {
+  const RiwayahChoice({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final selected = ref.watch(riwayahProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SearchText(l10n.riwayah, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          key: const ValueKey('riwayah-choice'),
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final r in Riwayah.values)
+              ChoiceChip(
+                key: ValueKey('riwayah-${r.name}'),
+                label: Text(r.arabicName, textDirection: TextDirection.rtl),
+                selected: r == selected,
+                onSelected: (_) => ref.read(riwayahProvider.notifier).set(r),
+              ),
+          ],
+        ),
+        if (selected == Riwayah.warsh) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.riwayahWarshNote,
+            key: const ValueKey('riwayah-warsh-note'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ],
     );
   }

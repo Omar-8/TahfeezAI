@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/quran_text_style.dart';
+import '../../../quran/application/riwayah.dart';
+import '../../../quran/domain/models/ayah_models.dart' show AyahWord;
 import '../../../quran/application/tajweed_colours.dart';
 import '../../quran/presentation/surah_info_sheet.dart';
 import '../../../quran/application/ayah_reading_extras.dart';
@@ -867,9 +869,17 @@ class _SurahHeader extends ConsumerWidget {
     final surahs = ref.watch(indexedSurahsProvider).value;
     final surah = surahs?.where((s) => s.surah.surahNo == surahNo).firstOrNull;
     final name = surah?.localizedName ?? surah?.arabicName ?? '$surahNo';
+    final riwayah = ref.watch(riwayahTextProvider).value;
     final bismillah = surahNo == 1 || surahNo == 9
         ? null
-        : ref.watch(ayahCanonicalWordsProvider(1001)).value;
+        : riwayah != null
+        ? riwayah.ayahs[1001]!.words
+        : [
+            for (final w
+                in ref.watch(ayahCanonicalWordsProvider(1001)).value ??
+                    const <AyahWord>[])
+              w.text,
+          ];
     final theme = Theme.of(context);
     return Padding(
       key: ValueKey('ayah-mode-surah-$surahNo'),
@@ -903,16 +913,20 @@ class _SurahHeader extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: TahfeezSpacing.sm),
               child: Text(
-                [for (final w in bismillah) w.text].join(' '),
+                bismillah.join(' '),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
                 style: quranTextStyle(
                   color: colors.text,
-                  fontFamily: ref
-                      .watch(
-                        ayahViewPreferencesProvider.select((v) => v.quranFont),
-                      )
-                      .family,
+                  fontFamily:
+                      riwayah?.fontFamily ??
+                      ref
+                          .watch(
+                            ayahViewPreferencesProvider.select(
+                              (v) => v.quranFont,
+                            ),
+                          )
+                          .family,
                   fontSize: 24,
                 ),
               ),
@@ -975,6 +989,10 @@ class _AyahBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(ayahViewPreferencesProvider);
     final canonical = ref.watch(ayahCanonicalWordsProvider(ayahId)).value;
+    // Warsh chosen: its text over these words, in its own font and with its
+    // own ayah numbers (tajweed colours are Hafs's).
+    final riwayah = ref.watch(riwayahTextProvider).value;
+    final other = riwayah?.ayahs[ayahId];
     final meanings = view.showWordMeanings
         ? ref.watch(ayahWordMeaningsProvider(ayahId)).value ?? const {}
         : const <int, String>{};
@@ -1015,21 +1033,41 @@ class _AyahBlock extends ConsumerWidget {
 
     // Each page word's text: its canonical word, with any canonical words
     // the engine joins into it (15:7 «لَّوْمَا»).
-    List<String> wordsOf(int k) {
-      if (canonical == null) return const [];
+    (int, int) rangeOf(int k) {
       final from = words[k].wordIndex;
       final to = k + 1 < words.length
           ? words[k + 1].wordIndex
-          : (canonical.isEmpty ? from + 1 : canonical.last.wordIndex + 1);
+          : (canonical == null || canonical.isEmpty
+                ? from + 1
+                : canonical.last.wordIndex + 1);
+      return (from, to);
+    }
+
+    List<String> wordsOf(int k) {
+      if (canonical == null) return const [];
+      final (from, to) = rangeOf(k);
+      if (other != null) {
+        return [
+          for (var i = from; i < to && i < other.words.length; i++)
+            if (other.words[i].isNotEmpty) other.words[i],
+        ];
+      }
       return [
         for (final w in canonical)
           if (w.wordIndex >= from && w.wordIndex < to) w.text,
       ];
     }
 
+    // Warsh: the ayah numbers ending after page word [k].
+    List<int> endsAfter(int k) {
+      if (other == null) return const [];
+      final (from, to) = rangeOf(k);
+      return [for (var i = from; i < to; i++) ?other.endAfter(i)];
+    }
+
     String textOf(int k) => wordsOf(k).join(' ');
     // Tajweed colours, when chosen (read once, the first time).
-    final tajweed = view.showTajweed
+    final tajweed = view.showTajweed && other == null
         ? ref.watch(tajweedIndexProvider).value
         : null;
 
@@ -1059,7 +1097,9 @@ class _AyahBlock extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(TahfeezRadii.pill),
                 ),
                 child: Text(
-                  '${verse.chapterNo}:${verse.verseNo}',
+                  other == null
+                      ? '${verse.chapterNo}:${verse.verseNo}'
+                      : riwayahAyahLabel(verse.chapterNo, other),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.primary,
                   ),
@@ -1125,78 +1165,94 @@ class _AyahBlock extends ConsumerWidget {
               runSpacing: 10,
               crossAxisAlignment: WrapCrossAlignment.start,
               children: [
-                for (var k = 0; k < words.length; k++)
+                for (var k = 0; k < words.length; k++) ...[
                   KeyedSubtree(
                     key: wordKeys[k],
-                    child: AyahWordView(
-                      key: ValueKey(
-                        'ayah-word-${words[k].ayahId}:${words[k].wordIndex}',
-                      ),
-                      text: textOf(k),
-                      tajweed:
-                          tajweed?.spansIn(
-                            ayahId,
-                            words[k].wordIndex,
-                            wordsOf(k),
-                          ) ??
-                          const [],
-                      meaning: meanings[words[k].wordIndex],
-                      hidden: hidden[k],
-                      style: styleOf(marks[k]),
-                      band: words[k] == bandWord
-                          ? styleOf(MushafWordMark.current)?.color
-                          : null,
-                      mark: marks[k],
-                      colors: colors,
-                      fade: fade,
-                      fontFamily: view.quranFont.family,
-                      // Also where the next recitation starts (not while one
-                      // runs) — a hidden word too, without its pill. Shown,
-                      // the word in a pill above it, as in the Mushaf: its
-                      // sound, its meaning (its sheet) and its ayah's sheet
-                      // (owner, 2026-11-17).
-                      onTapAt: (at) {
-                        final word = words[k];
-                        // (Chosen already: kept — choosing it again would
-                        // clear it.)
-                        if (ref.read(recitationStartProvider)?.word != word) {
-                          ref
-                              .read(recitationStartProvider.notifier)
-                              .choose(word);
-                        }
-                        if (hidden[k]) return;
-                        // (The ayahs' top: a word on the first line seen
-                        // has the pill below.)
-                        final list = Scrollable.maybeOf(context)?.context
-                            .findRenderObject();
-                        WordPeek.show(
-                          context,
-                          word: word,
-                          at: at,
-                          top: list is RenderBox && list.hasSize
-                              ? list.localToGlobal(Offset.zero).dy
-                              : null,
-                          onWord: () {
-                            if (context.mounted) {
-                              showWordDetailSheet(context, wordRef: word);
-                            }
-                          },
-                          onAyah: () {
-                            if (context.mounted) {
-                              showAyahDetailSheet(context, ayahId: ayahId);
-                            }
-                          },
-                        );
-                      },
-                      onLongPress: () =>
-                          showAyahDetailSheet(context, ayahId: ayahId),
-                    ),
+                    child: other != null && wordsOf(k).isEmpty
+                        // (A word Warsh does not have.)
+                        ? const SizedBox.shrink()
+                        : AyahWordView(
+                            key: ValueKey(
+                              'ayah-word-${words[k].ayahId}:${words[k].wordIndex}',
+                            ),
+                            text: textOf(k),
+                            tajweed:
+                                tajweed?.spansIn(
+                                  ayahId,
+                                  words[k].wordIndex,
+                                  wordsOf(k),
+                                ) ??
+                                const [],
+                            meaning: meanings[words[k].wordIndex],
+                            hidden: hidden[k],
+                            style: styleOf(marks[k]),
+                            band: words[k] == bandWord
+                                ? styleOf(MushafWordMark.current)?.color
+                                : null,
+                            mark: marks[k],
+                            colors: colors,
+                            fade: fade,
+                            fontFamily:
+                                riwayah?.fontFamily ?? view.quranFont.family,
+                            // Also where the next recitation starts (not while one
+                            // runs) — a hidden word too, without its pill. Shown,
+                            // the word in a pill above it, as in the Mushaf: its
+                            // sound, its meaning (its sheet) and its ayah's sheet
+                            // (owner, 2026-11-17).
+                            onTapAt: (at) {
+                              final word = words[k];
+                              // (Chosen already: kept — choosing it again would
+                              // clear it.)
+                              if (ref.read(recitationStartProvider)?.word !=
+                                  word) {
+                                ref
+                                    .read(recitationStartProvider.notifier)
+                                    .choose(word);
+                              }
+                              if (hidden[k]) return;
+                              // (The ayahs' top: a word on the first line seen
+                              // has the pill below.)
+                              final list = Scrollable.maybeOf(context)?.context
+                                  .findRenderObject();
+                              WordPeek.show(
+                                context,
+                                word: word,
+                                at: at,
+                                top: list is RenderBox && list.hasSize
+                                    ? list.localToGlobal(Offset.zero).dy
+                                    : null,
+                                onWord: () {
+                                  if (context.mounted) {
+                                    showWordDetailSheet(context, wordRef: word);
+                                  }
+                                },
+                                onAyah: () {
+                                  if (context.mounted) {
+                                    showAyahDetailSheet(
+                                      context,
+                                      ayahId: ayahId,
+                                    );
+                                  }
+                                },
+                              );
+                            },
+                            onLongPress: () =>
+                                showAyahDetailSheet(context, ayahId: ayahId),
+                          ),
                   ),
+                  for (final n in endsAfter(k))
+                    RiwayahAyahEnd(
+                      number: n,
+                      color: colors.secondaryText,
+                      fontFamily: riwayah!.fontFamily,
+                    ),
+                ],
               ],
             ),
           ),
-          // What could give the hidden words away waits until they show.
-          if (view.showTransliteration && !anyHidden)
+          // What could give the hidden words away waits until they show
+          // (Hafs's: not under Warsh).
+          if (view.showTransliteration && !anyHidden && other == null)
             AyahTransliteration(ayahId: ayahId, colors: colors),
           if (view.showTranslation)
             AyahTranslations(ayahId: ayahId, colors: colors),

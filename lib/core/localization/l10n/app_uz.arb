@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Azon {number}",
   "prayerExactSub": "Azon bir necha daqiqa kechikmasdan, aynan oʻz daqiqasida kelishi uchun signal va eslatmalarga ruxsat bering.",
   "prayerExactAllow": "Ruxsat berish",
-  "listenSurahsOf": "114 suradan {count} tasi"
+  "listenSurahsOf": "114 suradan {count} tasi",
+  "riwayah": "Rivoyat",
+  "riwayahWarshNote": "Varsh oyatma-oyat, o‘z raqamlanishi bilan ko‘rsatiladi. Tarjimalar va audio Hafsga ko‘ra, qiroatni tekshirish esa o‘chiq: u faqat Hafsni biladi."
 }

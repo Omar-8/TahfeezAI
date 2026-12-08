@@ -1088,5 +1088,7 @@
   "prayerSettings": "Calcolo",
   "prayerDuhaNote": "Ḍuḥā da 20 minuti dopo l’alba.",
   "prayerClockNote": "Nel fuso orario del tuo telefono.",
-  "listenSurahsOf": "{count} sure su 114"
+  "listenSurahsOf": "{count} sure su 114",
+  "riwayah": "Riwaya",
+  "riwayahWarshNote": "Warsh è mostrato versetto per versetto, con la sua numerazione. Traduzioni e audio seguono Hafs, e il controllo della recitazione è disattivato: conosce solo Hafs."
 }

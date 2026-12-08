@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 const lazyFontFamilies = <String, List<String>>{
   'Scheherazade New': ['assets/fonts/ScheherazadeNew-Regular.ttf'],
   'Lateef': ['assets/fonts/Lateef-Regular.ttf'],
+  // Warsh's text: the King Fahd Complex's font draws its marks.
+  'KFGQPC Warsh Uthmanic Script': ['assets/fonts/UthmanicWarsh-v-3.0.ttf'],
   // The 99 names' calligraphy (their page only).
   'Aref Ruqaa': ['assets/fonts/ArefRuqaa-Regular.ttf'],
   'Almarai': [

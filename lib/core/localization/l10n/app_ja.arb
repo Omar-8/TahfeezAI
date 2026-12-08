@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "アザーン {number}",
   "prayerExactSub": "アザーンが数分遅れず時刻どおりに届くよう、アラームとリマインダーを許可してください。",
   "prayerExactAllow": "許可",
-  "listenSurahsOf": "114章中{count}章"
+  "listenSurahsOf": "114章中{count}章",
+  "riwayah": "リワーヤ",
+  "riwayahWarshNote": "ワルシュは独自の節番号で一節ずつ表示されます。翻訳と音声はハフスに従い、読誦チェックはオフです（ハフスのみ対応）。"
 }

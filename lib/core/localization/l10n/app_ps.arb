@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "اذان {number}",
   "prayerExactSub": "الارمونو او یادونو ته اجازه ورکړئ چې اذان پر خپل دقیقه راشي، نه څو دقیقې وروسته.",
   "prayerExactAllow": "اجازه",
-  "listenSurahsOf": "له 114 څخه {count} سورتونه"
+  "listenSurahsOf": "له 114 څخه {count} سورتونه",
+  "riwayah": "روایت",
+  "riwayahWarshNote": "ورش آیت په آیت د خپل شمېرنې سره ښودل کېږي. ژباړې او غږ د حفص مطابق دي، او د تلاوت کتنه بنده ده: یوازې حفص پېژني."
 }

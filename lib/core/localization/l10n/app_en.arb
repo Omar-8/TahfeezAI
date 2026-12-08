@@ -2863,5 +2863,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "riwayah": "Riwayah",
+  "riwayahWarshNote": "Warsh is shown ayah by ayah, with its own ayah numbers. Translations and audio follow Hafs, and recitation checking is off: it knows Hafs only.",
+  "@riwayah": {"description": "The Mushaf appearance sheet: which riwayah (transmission) of the Quran is shown — Hafs or Warsh, named in Arabic."},
+  "@riwayahWarshNote": {"description": "Under the riwayah choice, Warsh chosen: what changes."}
 }

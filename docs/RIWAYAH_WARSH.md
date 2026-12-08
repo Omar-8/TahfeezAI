@@ -1,7 +1,8 @@
 # Adding Warsh 'an Nafi' — sources and plan
 
-Status: research only (2026-12-08). Nothing Warsh ships until a text source's
-redistribution rights are settled and recorded in `THIRD_PARTY_RESOURCES.md`.
+Status (2026-12-08, branch `riwayah-warsh`): phase 1 in Ayah mode. Rights:
+the owner chose to use the best available source while KFGQPC's own
+confirmation is outstanding (recorded in `THIRD_PARTY_RESOURCES.md`).
 
 ## What a second riwayah touches
 
@@ -40,7 +41,37 @@ None clearly allows offline redistribution inside the app on its own terms.
    CC BY-SA 4.0 for the packaging, KFGQPC editions underneath, upstream
    terms left to the publisher; has `number_in_hafs` mappings.
 
-## Plan
+## Built (phase 1)
+
+- **Source:** quran-ws/quran-text (KFGQPC UthmanicWarsh v3.0, vendored in
+  `tool/quran_data/sources/quran-ws/`). Its words carry a number shared across
+  riwayat; its Hafs words split as the app's Tanzil words do in every ayah but
+  15:7, so each app word gets its Warsh word.
+- **Asset:** `tool/quran_data/build_warsh.py` → `assets/quran/riwayat/warsh.json`:
+  per app (Hafs) ayah, each word's Warsh text (marks re-attached), the Warsh
+  number of the ayah its first word is in, and the words after which Warsh
+  ayahs end. Warsh has no word for 40:26 «أَوْ» and 57:24 «هُوَ» (15:7 «مَا» is
+  in «لَّوۡمَا»). Font `assets/fonts/UthmanicWarsh-v-3.0.ttf`, loaded lazily.
+- **App:** `lib/quran/application/riwayah.dart` (the choice, saved; the text).
+  Chosen in the Mushaf appearance sheet. With Warsh: the reader stays in Ayah
+  mode (the printed pages are Hafs's; the mode toggle is hidden); each card
+  shows the Warsh words in the Warsh font, ﴿n﴾ where a Warsh ayah ends, and
+  its Warsh reference ("2:1", "1:6–7"); tajweed colours and transliteration
+  (Hafs's) are not shown; recitation checking is off
+  (`liveRecognitionEnabledProvider`).
+- **Still Hafs under Warsh:** the ayah sheet, share, search, word sheets,
+  Daily ayah, audio, translations (by Hafs ayah), bookmarks and progress
+  (keyed by Hafs ayah).
+
+## Next
+
+- Warsh in the ayah sheet and share; Warsh reciters (everyayah) with timings.
+- Warsh printed pages: quran-ws has pages and lines (604, 15 lines,
+  reconstructed; 6,210/6,214 ayahs agree with KFGQPC's own layout file) — a
+  text renderer, since the engine's pages are Hafs vectors.
+- Recitation checking for Warsh (phase 2 below).
+
+## Plan (original)
 
 1. Ask KFGQPC in writing for permission to bundle the Warsh Uthmanic text,
    font and page layout offline in a free app (the owner sends it). Their

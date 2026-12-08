@@ -53,6 +53,19 @@ const credits = <Credit>[
   ),
   Credit(
     group: CreditGroup.quran,
+    name: "Warsh 'an Nafi' text and font (quran-ws/quran-text)",
+    owner:
+        "Quran.ws; the King Fahd Glorious Qur'an Printing Complex "
+        '(UthmanicWarsh v3.0)',
+    licence:
+        'Word numbering and alignment: CC BY 4.0. The text and font: the '
+        'King Fahd Complex’s usage rights',
+    url: 'https://github.com/quran-ws/quran-text',
+    useEn: 'The Qur’an in the riwayah of Warsh, in Ayah mode',
+    useAr: 'القرآن الكريم برواية ورش في وضع الآيات',
+  ),
+  Credit(
+    group: CreditGroup.quran,
     name: 'Tajweed annotations (quran-tajweed)',
     owner: 'Collin Fair (cpfair)',
     licence: 'CC BY 4.0',

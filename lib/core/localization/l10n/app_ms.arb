@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Azan {number}",
   "prayerExactSub": "Benarkan penggera & peringatan supaya azan tiba tepat pada minitnya, bukan lewat beberapa minit.",
   "prayerExactAllow": "Benarkan",
-  "listenSurahsOf": "{count} daripada 114 surah"
+  "listenSurahsOf": "{count} daripada 114 surah",
+  "riwayah": "Riwayat",
+  "riwayahWarshNote": "Warsy dipaparkan ayat demi ayat dengan penomboran ayatnya sendiri. Terjemahan dan audio mengikut Hafs, dan semakan bacaan dimatikan: ia hanya mengenal Hafs."
 }

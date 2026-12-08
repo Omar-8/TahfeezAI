@@ -1088,5 +1088,7 @@
   "prayerAdhanNumbered": "Adhan {number}",
   "prayerExactSub": "Tillad alarmer og påmindelser, så adhanen kommer på minuttet og ikke et par minutter for sent.",
   "prayerExactAllow": "Tillad",
-  "listenSurahsOf": "{count} af 114 suraer"
+  "listenSurahsOf": "{count} af 114 suraer",
+  "riwayah": "Riwayah",
+  "riwayahWarshNote": "Warsh vises vers for vers med sin egen versnummerering. Oversættelser og lyd følger Hafs, og recitationstjek er slået fra: det kender kun Hafs."
 }
