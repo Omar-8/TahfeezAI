@@ -420,12 +420,10 @@ void main() {
     expect(onScreen(tester, 'ayah-mode-1003'), isTrue);
   });
 
-  testWidgets('Warsh: its words, font and ayah numbers over the same cards; '
-      'Ayah mode only', (tester) async {
-    await pump(tester, mode: ReaderMode.mushaf, warsh: true);
-    expect(container.read(readerModeProvider), ReaderMode.ayah);
-    expect(find.byKey(const ValueKey('printed-page')), findsNothing);
-    expect(find.byKey(const ValueKey('reader-mode-toggle')), findsNothing);
+  testWidgets('Warsh: its words, font and ayah numbers over the same cards', (
+    tester,
+  ) async {
+    await pump(tester, mode: ReaderMode.ayah, warsh: true);
     expect(find.text('وَرْشٌ'), findsOneWidget);
     expect(find.text('ثَالِثٌ'), findsOneWidget);
     expect(find.text('lafz'), findsNothing);

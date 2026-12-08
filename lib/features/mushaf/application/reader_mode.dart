@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/storage_providers.dart';
+import '../../../core/theme/lazy_fonts.dart';
 import '../../../core/theme/quran_text_style.dart';
 import '../../../quran/application/riwayah.dart';
 import '../../../quran/domain/models/quran_refs.dart' show WordRef;
@@ -84,28 +85,21 @@ class ReaderModeController extends Notifier<ReaderMode> {
 
   @override
   ReaderMode build() {
-    // Warsh: Ayah mode (the printed pages are Hafs's).
-    if (ref.watch(riwayahProvider) == Riwayah.warsh) return ReaderMode.ayah;
-    if (_chosen case final chosen?) return chosen;
     _restore();
     return ReaderMode.mushaf;
   }
 
-  /// Set or read back since this started (kept over a riwayah's change):
-  /// the saved value, read back after a set, is older.
-  ReaderMode? _chosen;
+  /// Set since this started: the saved value, read back after, is older.
+  var _set = false;
 
   Future<void> _restore() async {
     final stored = await ref.read(browserStorageProvider).getString(_key);
     final mode = ReaderMode.values.asNameMap()[stored];
-    if (mode == null || !ref.mounted || _chosen != null) return;
-    _chosen = mode;
-    if (ref.read(riwayahProvider) != Riwayah.warsh) state = mode;
+    if (mode != null && ref.mounted && !_set) state = mode;
   }
 
   Future<void> set(ReaderMode mode) async {
-    if (ref.read(riwayahProvider) == Riwayah.warsh) return;
-    _chosen = mode;
+    _set = true;
     state = mode;
     await ref.read(browserStorageProvider).setString(_key, mode.name);
   }
@@ -211,3 +205,16 @@ class AyahModeTarget extends Notifier<int?> {
 final ayahModeTargetProvider = NotifierProvider<AyahModeTarget, int?>(
   AyahModeTarget.new,
 );
+
+/// The font Quran text is drawn in outside the printed pages: Warsh's own
+/// with Warsh chosen (its letters and marks need it), else Ayah mode's
+/// choice.
+final quranTextFontProvider = Provider<String>((ref) {
+  if (ref.watch(riwayahProvider) == Riwayah.warsh) {
+    ensureFontFamily(warshFontFamily);
+    return warshFontFamily;
+  }
+  return ref
+      .watch(ayahViewPreferencesProvider.select((v) => v.quranFont))
+      .family;
+});

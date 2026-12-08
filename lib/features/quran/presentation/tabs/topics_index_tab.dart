@@ -775,7 +775,7 @@ class _TopicAyah extends ConsumerWidget {
           '${surahName ?? chapterNo} $verseNo–$lastVerseNo · '
           '${l10n.topicsAyahs(lastVerseNo - verseNo + 1)}';
     }
-    final font = ref.watch(ayahViewPreferencesProvider).quranFont.family;
+    final font = ref.watch(quranTextFontProvider);
     Widget text(int id) {
       final words = ref.watch(ayahCanonicalWordsProvider(id)).value;
       if (words == null) return const SizedBox.shrink();

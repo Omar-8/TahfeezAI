@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "İzin ver",
   "listenSurahsOf": "114 surenin {count} tanesi",
   "riwayah": "Rivayet",
-  "riwayahWarshNote": "Verş, kendi ayet numaralarıyla ayet ayet gösterilir. Mealler ve ses Hafs'a göredir ve tilavet kontrolü kapalıdır: yalnızca Hafs'ı bilir."
+  "riwayahWarshNote": "Verş'in kendi sayfaları, metni ve ayet numaraları. Mealler ve ses Hafs'a göredir. Tilavet sizi takip eder ama hata işaretlemez: kontrol yalnızca Hafs'ı bilir.",
+  "recTrackingOnlyNote": "Verş'te tilavet yalnızca sizi takip eder: hiçbir hata işaretlenmez, bildirilmez veya puanlanmaz (kontrol yalnızca Hafs'ı bilir).",
+  "riwayahWarshDialogTitle": "Verş ile hata algılama kullanılamaz",
+  "riwayahWarshDialogBody": "Tüm tilavet modları tilavetinizi izlemeye devam eder, ancak hataları işaretlemez veya uyarmaz: kontrol yalnızca Hafs'ı bilir."
 }

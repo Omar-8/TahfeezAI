@@ -37,7 +37,8 @@ Future<List<AyahWord>> _quickReferenceWords(
   required VerseRef verse,
   required String scriptCode,
 }) async {
-  final repository = ref.watch(quranRepositoryProvider);
+  // (Hafs: drawn in the theme's font, not Warsh's.)
+  final repository = ref.watch(hafsQuranRepositoryProvider);
   final ayah = await repository.getAyah(verse);
   if (ayah == null) return const [];
   return repository.getWordsForAyah(ayah.id, scriptCode: scriptCode);

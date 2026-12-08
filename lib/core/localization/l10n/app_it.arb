@@ -1090,5 +1090,8 @@
   "prayerClockNote": "Nel fuso orario del tuo telefono.",
   "listenSurahsOf": "{count} sure su 114",
   "riwayah": "Riwaya",
-  "riwayahWarshNote": "Warsh è mostrato versetto per versetto, con la sua numerazione. Traduzioni e audio seguono Hafs, e il controllo della recitazione è disattivato: conosce solo Hafs."
+  "riwayahWarshNote": "Le pagine, il testo e la numerazione propri di Warsh. Traduzioni e audio seguono Hafs. La recitazione ti segue ma non segna errori: il controllo conosce solo Hafs.",
+  "recTrackingOnlyNote": "Con Warsh la recitazione ti segue soltanto: nessun errore viene segnato, segnalato o valutato (il controllo conosce solo Hafs).",
+  "riwayahWarshDialogTitle": "Il rilevamento degli errori non è disponibile con Warsh",
+  "riwayahWarshDialogBody": "Tutte le modalità di recitazione continueranno a seguire la tua recitazione, ma non segneranno né segnaleranno errori: il controllo conosce solo Hafs."
 }

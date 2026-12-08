@@ -1,5 +1,7 @@
 import 'dart:ui' as ui;
 
+import '../../../quran/application/riwayah.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -184,7 +186,7 @@ class AyahShareCard extends ConsumerWidget {
     final muted = dark ? _darkMuted : _lightMuted;
     final accent = dark ? _darkAccent : _lightAccent;
     final text = ref.watch(canonicalAyahTextProvider(ayahId: ayahId)).value;
-    final font = ref.watch(ayahViewPreferencesProvider).quranFont;
+    final font = ref.watch(quranTextFontProvider);
     final surahNo = ayahId ~/ 1000, verseNo = ayahId % 1000;
     final surah = (ref.watch(indexedSurahsProvider).value ?? const [])
         .where((s) => s.surah.surahNo == surahNo)
@@ -214,14 +216,14 @@ class AyahShareCard extends ConsumerWidget {
               text ?? '',
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: quranTextStyle(
-                color: ink,
-                fontFamily: font.family,
-                fontSize: 26,
-              ),
+              style: quranTextStyle(color: ink, fontFamily: font, fontSize: 26),
             ),
             Text(
-              l10n.homeDailyAyahReferenceNamed(name, verseNo),
+              // Warsh: its own numbers.
+              switch (ref.watch(riwayahTextProvider).value?.ayahs[ayahId]) {
+                final warsh? => '$name · ${warsh.numbers()}',
+                null => l10n.homeDailyAyahReferenceNamed(name, verseNo),
+              },
               textAlign: TextAlign.center,
               style: body?.copyWith(color: accent, fontWeight: FontWeight.w600),
             ),

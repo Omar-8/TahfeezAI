@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../mushaf/application/reader_mode.dart' show quranTextFontProvider;
+import '../../../quran/application/riwayah.dart';
 import '../../../quran/presentation/surah_name_calligraphy.dart';
 import '../../../core/ui/bar_space.dart';
 
@@ -181,7 +183,10 @@ class _AyahOpening extends ConsumerWidget {
       textDirection: TextDirection.rtl,
       style: quranTextStyle(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontFamily: QuranFont.scheherazade.family,
+        // (Warsh: its own font, its marks need it.)
+        fontFamily: ref.watch(riwayahProvider) == Riwayah.warsh
+            ? ref.watch(quranTextFontProvider)
+            : QuranFont.scheherazade.family,
         fontSize: 18,
       ),
     );

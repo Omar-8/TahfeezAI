@@ -33,6 +33,9 @@ import 'package:tahfeez_ai/features/settings/presentation/theme_choices.dart';
 import 'package:tahfeez_ai/memorization/domain/repositories/memorization_repository.dart';
 import 'package:tahfeez_ai/memorization/memorization_providers.dart';
 import 'package:tahfeez_ai/quran/application/quran_script_code.dart';
+import 'package:tahfeez_ai/quran/application/riwayah.dart';
+import 'package:tahfeez_ai/quran/application/warsh_pages.dart';
+import 'package:tahfeez_ai/features/mushaf/data/warsh/warsh_mushaf_backend.dart';
 import 'package:tahfeez_ai/quran/application/tafsir_selection_controller.dart';
 import 'package:tahfeez_ai/quran/data/import/bundled_dataset_seeder.dart';
 import 'package:tahfeez_ai/quran/data/quran_database.dart';
@@ -152,6 +155,9 @@ class RealApp {
     MushafAppearance readerTheme = MushafAppearance.light,
     AppThemeChoice appTheme = AppThemeChoice.light,
     bool passages = false,
+
+    /// The riwayah read (Warsh: its own pages, drawn as the app does).
+    Riwayah riwayah = Riwayah.hafs,
     bool firstRun = false,
     MemorizationRepository memorization = const EmptyMemorizationRepository(),
     QiblaSensors? qiblaSensors,
@@ -185,7 +191,12 @@ class RealApp {
         }),
         memorizationRepositoryProvider.overrideWithValue(memorization),
         audioControllerProvider.overrideWith((ref) => FakeAudioController()),
-        mushafQuranEngineBackendProvider.overrideWith((ref) async => _backend),
+        // (Warsh: its pages as the app draws them — no native engine.)
+        mushafQuranEngineBackendProvider.overrideWith(
+          (ref) async => ref.watch(riwayahProvider) == Riwayah.warsh
+              ? WarshMushafBackend(await ref.watch(warshPagesProvider.future))
+              : _backend,
+        ),
         localeControllerProvider.overrideWithBuild((ref, _) => Locale(locale)),
         firstRunPromptsProvider.overrideWithValue(firstRun),
         // No location or compass plugins in a test.
@@ -232,6 +243,7 @@ class RealApp {
         .read(appSurfaceToneProvider.notifier)
         .setTone(appTheme.tone);
     await container.read(mushafPassagesProvider.notifier).set(passages);
+    await container.read(riwayahProvider.notifier).set(riwayah);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(

@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Ruhusu",
   "listenSurahsOf": "Sura {count} kati ya 114",
   "riwayah": "Riwaya",
-  "riwayahWarshNote": "Warsh huonyeshwa aya kwa aya, kwa hesabu yake ya aya. Tafsiri na sauti hufuata Hafs, na ukaguzi wa usomaji umezimwa: unajua Hafs pekee."
+  "riwayahWarshNote": "Kurasa, maandishi na nambari za aya za Warsh zenyewe. Tafsiri na sauti hufuata Hafs. Kisomo kinakufuata lakini hakiwekei alama makosa: ukaguzi unajua Hafs pekee.",
+  "recTrackingOnlyNote": "Kwa Warsh, kisomo kinakufuata tu: hakuna kosa linalowekwa alama, kutahadharishwa wala kupewa alama (ukaguzi unajua Hafs pekee).",
+  "riwayahWarshDialogTitle": "Kugundua makosa hakupatikani kwa Warsh",
+  "riwayahWarshDialogBody": "Njia zote za kisomo bado zitafuata kisomo chako, lakini hazitaweka alama wala kukutahadharisha kuhusu makosa: ukaguzi unajua Hafs pekee."
 }

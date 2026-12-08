@@ -49,7 +49,8 @@ final quranDuaTextProvider = FutureProvider.family<QuranDuaText?, QuranDua>((
 ) async {
   final installed = await ref.watch(hasInstalledQuranDatasetProvider.future);
   if (!installed) return null;
-  final repository = ref.watch(quranRepositoryProvider);
+  // (Hafs: its references and font are.)
+  final repository = ref.watch(hafsQuranRepositoryProvider);
   final script = ref.watch(quranScriptCodeProvider);
   final slugs = ref.watch(shownTranslationSlugsProvider);
   final translations = ref.watch(translationRepositoryProvider);

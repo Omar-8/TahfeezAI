@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tahfeez_ai/quran/application/riwayah.dart';
 import 'package:tahfeez_ai/features/mushaf/application/reader_mode.dart';
 
 import '../test_helpers/real_app.dart';
@@ -20,6 +21,10 @@ void main() {
   // Up to this many controls a screen (a test each, so one failure names
   // its control and the rest still run).
   final most = int.tryParse(Platform.environment['CRAWL_MOST'] ?? '') ?? 80;
+  // The riwayah read (CRAWL_RIWAYAH=warsh: every screen under Warsh).
+  final riwayah =
+      Riwayah.values.asNameMap()[Platform.environment['CRAWL_RIWAYAH']] ??
+      Riwayah.hafs;
   setUpAll(RealApp.prepare);
   tearDownAll(RealApp.close);
 
@@ -63,7 +68,13 @@ void main() {
     required bool long,
   }) async {
     final (route, mode, layout) = screens[screen]!;
-    await RealApp.launch(tester, route: route, mode: mode, layout: layout);
+    await RealApp.launch(
+      tester,
+      route: route,
+      mode: mode,
+      layout: layout,
+      riwayah: riwayah,
+    );
     RealApp.fits(tester, '$screen opens', ignore: deviceOnly);
     final all = controls(long: long);
     final count = all.evaluate().length;

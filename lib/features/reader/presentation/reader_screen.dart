@@ -1,4 +1,5 @@
 import '../../khatmah/application/khatmah_controller.dart';
+import '../../../quran/application/riwayah.dart';
 import '../../guide/app_tips_host.dart';
 import '../../guide/guide.dart';
 
@@ -256,7 +257,11 @@ class _MushafModeScaffold extends ConsumerWidget {
                       return _unavailable(context, colors.secondaryText);
                     }
                     return MushafPager(
-                      key: ValueKey('mushaf-pager-${mushaf.id}'),
+                      // (Another riwayah: its pages, loaded afresh.)
+                      key: ValueKey(
+                        'mushaf-pager-${mushaf.id}-'
+                        '${ref.watch(riwayahProvider).name}',
+                      ),
                       mushafId: mushaf.id,
                       pageCount: mushaf.pageCount,
                       initialPageNumber: pageNumber!,

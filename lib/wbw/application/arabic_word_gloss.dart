@@ -104,7 +104,7 @@ final arabicWordGlossProvider =
       ), tafsirId: sirajTafsirId);
       if (note == null || note.text.isEmpty) return null;
       final words = await ref
-          .watch(quranRepositoryProvider)
+          .watch(hafsQuranRepositoryProvider)
           .getWordsForAyah(
             word.ayahId,
             scriptCode: ref.watch(quranScriptCodeProvider),

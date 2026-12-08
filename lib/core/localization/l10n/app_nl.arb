@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Toestaan",
   "listenSurahsOf": "{count} van de 114 soera’s",
   "riwayah": "Riwaya",
-  "riwayahWarshNote": "Warsh wordt vers voor vers getoond, met een eigen versnummering. Vertalingen en audio volgen Hafs, en de recitatiecontrole staat uit: die kent alleen Hafs."
+  "riwayahWarshNote": "Warsh' eigen pagina's, tekst en versnummering. Vertalingen en audio volgen Hafs. De recitatie volgt je, maar markeert geen fouten: de controle kent alleen Hafs.",
+  "recTrackingOnlyNote": "Met Warsh volgt de recitatie je alleen: geen fouten worden gemarkeerd, gemeld of beoordeeld (de controle kent alleen Hafs).",
+  "riwayahWarshDialogTitle": "Foutdetectie is niet beschikbaar met Warsh",
+  "riwayahWarshDialogBody": "Alle recitatiemodi volgen je recitatie nog steeds, maar markeren of melden geen fouten: de controle kent alleen Hafs."
 }

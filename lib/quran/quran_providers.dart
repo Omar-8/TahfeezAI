@@ -1,8 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider;
 
 import '../core/database/database_connection.dart';
+import 'application/riwayah.dart';
+import 'application/warsh_pages.dart';
 import 'data/quran_database.dart';
 import 'data/repositories/drift_quran_repository.dart';
+import 'data/repositories/warsh_paged_quran_repository.dart';
 import 'domain/repositories/quran_repository.dart';
 
 part 'quran_providers.g.dart';
@@ -22,7 +26,28 @@ QuranDatabase quranDatabase(Ref ref) {
 /// The app-wide [QuranRepository]. UI and application code should depend on
 /// this provider (or, in tests, override it), never construct
 /// [DriftQuranRepository] directly.
+///
+/// Warsh chosen: the same, paged as the Warsh mushaf is
+/// ([WarshPagedQuranRepository]).
 @Riverpod(keepAlive: true)
 QuranRepository quranRepository(Ref ref) {
-  return DriftQuranRepository(ref.watch(quranDatabaseProvider));
+  final db = ref.watch(quranDatabaseProvider);
+  if (ref.watch(riwayahProvider) == Riwayah.warsh) {
+    return WarshPagedQuranRepository(
+      db,
+      () => ref.read(warshPagesProvider.future),
+      text: () => ref.read(riwayahTextProvider.future),
+    );
+  }
+  return DriftQuranRepository(db);
 }
+
+/// The app's own (Hafs) text, whichever riwayah is chosen: for what is
+/// not the reader's — the home screen's ayah and widget, the duas, a
+/// reference's preview — and what is matched against Hafs (a word's
+/// gloss), drawn in fonts that do not have Warsh's marks.
+final hafsQuranRepositoryProvider = Provider<QuranRepository>(
+  (ref) => ref.watch(riwayahProvider) == Riwayah.hafs
+      ? ref.watch(quranRepositoryProvider)
+      : DriftQuranRepository(ref.watch(quranDatabaseProvider)),
+);

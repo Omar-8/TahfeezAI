@@ -4,10 +4,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/core_providers.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/logging_package_logger.dart';
+import '../../../quran/application/riwayah.dart';
+import '../../../quran/application/warsh_pages.dart';
 import '../data/quran_engine/quran_engine_android_backend_stub.dart'
     if (dart.library.io) '../data/quran_engine/quran_engine_android_backend.dart';
 import '../data/quran_engine/quran_engine_web_backend_stub.dart'
     if (dart.library.js_interop) '../data/quran_engine/quran_engine_web_backend.dart';
+import '../data/warsh/warsh_mushaf_backend.dart';
 import '../domain/quran_engine/quran_engine_mushaf_backend.dart';
 
 part 'mushaf_quran_engine_providers.g.dart';
@@ -69,6 +72,14 @@ AppLogger mushafQuranEngineLogger(Ref ref) => LoggingPackageLogger();
 /// per Mushaf page visit.
 @Riverpod(keepAlive: true)
 Future<QuranEngineMushafBackend> mushafQuranEngineBackend(Ref ref) async {
+  // Warsh: its pages, drawn from its lines (no engine pages exist for it).
+  if (ref.watch(riwayahProvider) == Riwayah.warsh) {
+    final backend = WarshMushafBackend(
+      await ref.watch(warshPagesProvider.future),
+    );
+    await backend.initialize();
+    return backend;
+  }
   final capabilities = ref.watch(platformCapabilitiesProvider);
 
   final QuranEngineMushafBackend backend;

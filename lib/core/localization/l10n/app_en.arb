@@ -2865,7 +2865,13 @@
     }
   },
   "riwayah": "Riwayah",
-  "riwayahWarshNote": "Warsh is shown ayah by ayah, with its own ayah numbers. Translations and audio follow Hafs, and recitation checking is off: it knows Hafs only.",
+  "riwayahWarshNote": "Warsh's own pages, text and ayah numbers. Translations and audio follow Hafs. Recitation follows you but marks no mistakes: the checking knows Hafs only.",
+  "recTrackingOnlyNote": "With Warsh, recitation only follows you: no mistakes are marked, alerted or graded (the checking knows Hafs only).",
+  "riwayahWarshDialogTitle": "Mistake detection isn't available with Warsh",
+  "riwayahWarshDialogBody": "Reciting, loops and follow along will still follow your recitation, but won't mark mistakes or alert you to them: recitation checking knows Hafs only.",
   "@riwayah": {"description": "The Mushaf appearance sheet: which riwayah (transmission) of the Quran is shown — Hafs or Warsh, named in Arabic."},
-  "@riwayahWarshNote": {"description": "Under the riwayah choice, Warsh chosen: what changes."}
+  "@riwayahWarshNote": {"description": "Under the riwayah choice, Warsh chosen: what changes."},
+  "@riwayahWarshDialogTitle": {"description": "Dialog shown on switching to Warsh: mistake detection is not available."},
+  "@riwayahWarshDialogBody": {"description": "That dialog's text: recitation modes still follow, without mistakes."},
+  "@recTrackingOnlyNote": {"description": "Hifz settings, recitation tab, Warsh chosen: recitation only follows the reciter, judging nothing."}
 }

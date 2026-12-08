@@ -41,35 +41,69 @@ None clearly allows offline redistribution inside the app on its own terms.
    CC BY-SA 4.0 for the packaging, KFGQPC editions underneath, upstream
    terms left to the publisher; has `number_in_hafs` mappings.
 
-## Built (phase 1)
+## Built
 
 - **Source:** quran-ws/quran-text (KFGQPC UthmanicWarsh v3.0, vendored in
   `tool/quran_data/sources/quran-ws/`). Its words carry a number shared across
   riwayat; its Hafs words split as the app's Tanzil words do in every ayah but
   15:7, so each app word gets its Warsh word.
-- **Asset:** `tool/quran_data/build_warsh.py` → `assets/quran/riwayat/warsh.json`:
-  per app (Hafs) ayah, each word's Warsh text (marks re-attached), the Warsh
-  number of the ayah its first word is in, and the words after which Warsh
-  ayahs end. Warsh has no word for 40:26 «أَوْ» and 57:24 «هُوَ» (15:7 «مَا» is
-  in «لَّوۡمَا»). Font `assets/fonts/UthmanicWarsh-v-3.0.ttf`, loaded lazily.
-- **App:** `lib/quran/application/riwayah.dart` (the choice, saved; the text).
-  Chosen in the Mushaf appearance sheet. With Warsh: the reader stays in Ayah
-  mode (the printed pages are Hafs's; the mode toggle is hidden); each card
-  shows the Warsh words in the Warsh font, ﴿n﴾ where a Warsh ayah ends, and
-  its Warsh reference ("2:1", "1:6–7"); tajweed colours and transliteration
-  (Hafs's) are not shown; recitation checking is off
-  (`liveRecognitionEnabledProvider`).
-- **Still Hafs under Warsh:** the ayah sheet, share, search, word sheets,
-  Daily ayah, audio, translations (by Hafs ayah), bookmarks and progress
-  (keyed by Hafs ayah).
+- **Assets** (`tool/quran_data/build_warsh.py`, which fails on any
+  misalignment):
+  - `assets/quran/riwayat/warsh.json`: per app (Hafs) ayah, each word's Warsh
+    text (marks re-attached), the Warsh number of the ayah its first word is
+    in, and the words after which Warsh ayahs end. Warsh has no word for 40:26
+    «أَوْ» and 57:24 «هُوَ» (15:7 «مَا» is in «لَّوۡمَا»).
+  - `assets/quran/riwayat/warsh_pages.json`: the 604 Warsh pages' 15 slots
+    (surah header, basmalah, lines of words as app word refs with Warsh ayah
+    ends) from quran-ws's page breaks (read from the release) and line breaks
+    (reconstructed; 6,210/6,214 ayahs agree with KFGQPC's own layout file);
+    each app ayah's Warsh page; juz and hizb start pages.
+  - The Complex's Warsh font (`assets/fonts/UthmanicWarsh-v-3.0.ttf`, lazy)
+    and its Warsh ayah marker and surah-header frame (quran-ws/quran-assets).
+- **The choice:** `lib/quran/application/riwayah.dart`, saved, in the Mushaf
+  appearance sheet.
+- **Printed pages:** no engine (`.qvp`) pages exist for Warsh, so
+  `WarshMushafBackend` (`lib/features/mushaf/data/warsh/`) draws each page from
+  its lines in the Warsh font (justified; a short last line centred) behind the
+  engine's page interface: hide mode, highlights, passages, taps, the word
+  pop-up's position. It reports the app's word refs and (Hafs) ayah
+  boundaries, so Ayah mode's cards, translations, bookmarks and progress work
+  as before.
+- **Paging:** `WarshPagedQuranRepository` (active with Warsh) answers which
+  page an ayah is on, a page's lines/tokens (its title, its translations), its
+  juz and hizbs from the Warsh layout, and serves Warsh's text for every ayah
+  (`getWordsForAyah`, `getVerseRangeWithWords`): the ayah sheet, sharing,
+  bookmarks, search results, Test me, word sheets. Their font:
+  `quranTextFontProvider` (Warsh's under Warsh).
+- **Numbers:** Warsh's on the pages, Ayah mode's cards, the ayah sheet, the
+  share card and search results.
+- **Recitation under Warsh: tracking only** (owner, 2026-12-08;
+  `recitationTrackingOnlyProvider`). Recite, Loop and Follow along follow
+  the reciter over the app's (Hafs) words, but judge nothing: the applied
+  Hifz settings have no mistake marks, alerts, hints or holds (the saved
+  ones, Hafs's, untouched); a loop or Follow along turn never stops for a
+  mistake; no grades are saved, so no results sheet and no tips. Choosing
+  another riwayah ends a running recitation.
+- **Off with Warsh:** tajweed colours and transliteration (Hafs's).
+- **Hafs whatever the riwayah** (`hafsQuranRepositoryProvider`): the home
+  screen's daily ayah and widget, the duas, a reference's quick preview,
+  and a word's Arabic gloss (matched against Hafs) — not the reader's, and
+  drawn in fonts without Warsh's marks.
+- **Tests:** `test/app/riwayah_switch_test.dart` (switching three times in
+  both modes; every main screen under Warsh; the Hifz settings kept);
+  `TAHFEEZ_CRAWL=1 CRAWL_RIWAYAH=warsh flutter test test/app/crawl_test.dart`
+  taps every control under Warsh.
 
-## Next
+## Still Hafs under Warsh / next
 
-- Warsh in the ayah sheet and share; Warsh reciters (everyayah) with timings.
-- Warsh printed pages: quran-ws has pages and lines (604, 15 lines,
-  reconstructed; 6,210/6,214 ayahs agree with KFGQPC's own layout file) — a
-  text renderer, since the engine's pages are Hafs vectors.
-- Recitation checking for Warsh (phase 2 below).
+- Search matches the app's (Hafs) normalised text: Warsh spellings such as
+  «يُومِنُونَ» are found through their Hafs form only.
+- Audio and translations by Hafs ayah; no Warsh reciters yet (everyayah has
+  some; timings needed).
+- Switching riwayah keeps the page number, not the ayah (pages are close).
+- Recitation checking for Warsh (phase 2 below); tracking may hesitate
+  where Warsh's words differ most («مَلِكِ», ayah breaks, the three words
+  Warsh does not have).
 
 ## Plan (original)
 

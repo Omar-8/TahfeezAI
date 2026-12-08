@@ -107,7 +107,8 @@ Future<DailyAyahReference?> dailyAyah(Ref ref) async {
   final installed = await ref.watch(hasInstalledQuranDatasetProvider.future);
   if (!installed) return null;
 
-  final repository = ref.watch(quranRepositoryProvider);
+  // (Hafs: the home screen's, whichever riwayah the reader shows.)
+  final repository = ref.watch(hafsQuranRepositoryProvider);
   final verse = dailyAyahVerseForDate(DateTime.now());
   final ayah = await repository.getAyah(verse);
   if (ayah == null) return null;

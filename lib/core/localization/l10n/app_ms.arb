@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Benarkan",
   "listenSurahsOf": "{count} daripada 114 surah",
   "riwayah": "Riwayat",
-  "riwayahWarshNote": "Warsy dipaparkan ayat demi ayat dengan penomboran ayatnya sendiri. Terjemahan dan audio mengikut Hafs, dan semakan bacaan dimatikan: ia hanya mengenal Hafs."
+  "riwayahWarshNote": "Halaman, teks dan penomboran ayat Warsh sendiri. Terjemahan dan audio mengikut Hafs. Bacaan diikuti tetapi kesilapan tidak ditanda: semakan hanya mengenali Hafs.",
+  "recTrackingOnlyNote": "Dengan Warsh, bacaan hanya diikuti: tiada kesilapan ditanda, dimaklumkan atau dinilai (semakan hanya mengenali Hafs).",
+  "riwayahWarshDialogTitle": "Pengesanan kesilapan tidak tersedia dengan Warsh",
+  "riwayahWarshDialogBody": "Semua mod bacaan masih mengikuti bacaan anda, tetapi tidak menanda atau memaklumkan kesilapan: semakan hanya mengenali Hafs."
 }

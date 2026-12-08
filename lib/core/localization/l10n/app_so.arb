@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Ogolow",
   "listenSurahsOf": "{count} suuradood oo ka mid ah 114",
   "riwayah": "Riwaayad",
-  "riwayahWarshNote": "Warsh waxaa lagu muujiyaa aayad aayad, iyadoo leh tirintiisa aayadaha. Turjumaadaha iyo codka waxay raacaan Xafs, hubinta akhriskuna way dansan tahay: Xafs keliya ayay taqaan."
+  "riwayahWarshNote": "Bogagga, qoraalka iyo lambarada aayadaha Warsh u gaarka ah. Turjumaadaha iyo codku waxay raacaan Xafs. Akhrisku wuu ku raacayaa laakiin khaladaad ma calaamadeeyo: hubintu waxay taqaan Xafs oo keliya.",
+  "recTrackingOnlyNote": "Warsh, akhrisku wuu ku raacayaa oo keliya: khalad lama calaamadeeyo, laguma digo, lamana qiimeeyo (hubintu waxay taqaan Xafs oo keliya).",
+  "riwayahWarshDialogTitle": "Ogaanshaha khaladaadka lagama heli karo Warsh",
+  "riwayahWarshDialogBody": "Dhammaan hababka akhrisku weli way raacayaan akhriskaaga, laakiin ma calaamadeeyaan khaladaad kumana digaan: hubintu waxay taqaan Xafs oo keliya."
 }

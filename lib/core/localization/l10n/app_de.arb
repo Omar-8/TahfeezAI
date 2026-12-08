@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Erlauben",
   "listenSurahsOf": "{count} von 114 Suren",
   "riwayah": "Riwāya",
-  "riwayahWarshNote": "Warsch wird Vers für Vers mit eigener Verszählung angezeigt. Übersetzungen und Audio folgen Hafs, und die Rezitationsprüfung ist aus: Sie kennt nur Hafs."
+  "riwayahWarshNote": "Warschs eigene Seiten, Text und Verszählung. Übersetzungen und Audio folgen Hafs. Die Rezitation folgt dir, markiert aber keine Fehler: Die Prüfung kennt nur Hafs.",
+  "recTrackingOnlyNote": "Mit Warsch folgt die Rezitation dir nur: Fehler werden weder markiert noch gemeldet oder bewertet (die Prüfung kennt nur Hafs).",
+  "riwayahWarshDialogTitle": "Fehlererkennung ist mit Warsch nicht verfügbar",
+  "riwayahWarshDialogBody": "Alle Rezitationsmodi folgen deiner Rezitation weiterhin, markieren oder melden aber keine Fehler: Die Prüfung kennt nur Hafs."
 }

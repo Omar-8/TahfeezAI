@@ -84,7 +84,7 @@ class _TestMeSectionState extends ConsumerState<TestMeSection> {
     final theme = Theme.of(context);
     final words = ref.watch(testMeAyahWordsProvider(question.first)).value;
     final page = ref.watch(ayahPagesProvider).value?[question.first];
-    final font = ref.watch(ayahViewPreferencesProvider).quranFont;
+    final font = ref.watch(quranTextFontProvider);
     final prompt = words == null ? 0 : TestMe.promptWords(words.length);
     final where = [
       ayahRangeLabel(question.first, question.first, widget.names),
@@ -127,7 +127,7 @@ class _TestMeSectionState extends ConsumerState<TestMeSection> {
                             overflow: TextOverflow.ellipsis,
                             style: quranTextStyle(
                               color: theme.colorScheme.onSurface,
-                              fontFamily: font.family,
+                              fontFamily: font,
                               fontSize: 26,
                             ),
                           ),

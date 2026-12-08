@@ -85,6 +85,7 @@ dependencies:
   hijri: ^3.0.1
   adhan: ^2.0.0+1
   home_widget: ^0.10.0
+  flutter_svg: ^2.5.1
 
 # A locally-vendored, minimally-patched copy of qvp_flutter 0.2.2 —
 # exposes QvpViewLayout.maxAspectSlack (already a real, documented,
@@ -182,6 +183,11 @@ flutter:
     # build_warsh.py). Loaded only when Warsh is chosen.
     - assets/fonts/UthmanicWarsh-v-3.0.ttf
     - assets/quran/riwayat/warsh.json
+    # Its printed pages' lines, and the King Fahd Complex's Warsh ayah marker
+    # and surah-header frame (quran-ws/quran-assets).
+    - assets/quran/riwayat/warsh_pages.json
+    - assets/quran/riwayat/warsh-ayah-marker.svg
+    - assets/quran/riwayat/warsh-surah-header.svg
     # The same data as ready-made databases (tool/quran_db/
     # build_databases_test.dart): what Android and iOS install — a copy, no
     # import. The JSON datasets above are left out of the Android build

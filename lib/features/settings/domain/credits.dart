@@ -53,16 +53,19 @@ const credits = <Credit>[
   ),
   Credit(
     group: CreditGroup.quran,
-    name: "Warsh 'an Nafi' text and font (quran-ws/quran-text)",
+    name:
+        "Warsh 'an Nafi' text, pages, font and ornaments "
+        '(quran-ws/quran-text, quran-assets)',
     owner:
         "Quran.ws; the King Fahd Glorious Qur'an Printing Complex "
         '(UthmanicWarsh v3.0)',
     licence:
-        'Word numbering and alignment: CC BY 4.0. The text and font: the '
-        'King Fahd Complex’s usage rights',
+        'Word numbering, alignment and tracing: CC BY 4.0. The text, font '
+        'and ornaments: the King Fahd Complex’s usage rights (not for '
+        'printing)',
     url: 'https://github.com/quran-ws/quran-text',
-    useEn: 'The Qur’an in the riwayah of Warsh, in Ayah mode',
-    useAr: 'القرآن الكريم برواية ورش في وضع الآيات',
+    useEn: 'The Qur’an in the riwayah of Warsh',
+    useAr: 'القرآن الكريم برواية ورش',
   ),
   Credit(
     group: CreditGroup.quran,

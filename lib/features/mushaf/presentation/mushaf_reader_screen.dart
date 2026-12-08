@@ -1,4 +1,5 @@
 import '../../khatmah/application/khatmah_controller.dart';
+import '../../../quran/application/riwayah.dart';
 import '../../guide/app_tips_host.dart';
 import '../../guide/guide.dart';
 
@@ -130,6 +131,10 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 return _unavailable(colors.secondaryText);
               }
               return MushafPager(
+                // (Another riwayah: its pages, loaded afresh.)
+                key: ValueKey(
+                  'mushaf-pager-${ref.watch(riwayahProvider).name}',
+                ),
                 mushafId: mushaf.id,
                 pageCount: mushaf.pageCount,
                 initialPageNumber: widget.initialPageNumber,

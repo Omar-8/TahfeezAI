@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../quran/application/riwayah.dart';
 import '../../core/localization/generated/app_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -349,8 +350,14 @@ class _WordDetailSheetBody extends ConsumerWidget {
                     arabicTextAsync.value ?? '',
                     textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
-                    // No custom `fontFamily` -- see `VerseBlock`'s doc comment.
-                    style: quranTextStyle(color: quranTextColor),
+                    // No custom `fontFamily` -- see `VerseBlock`'s doc comment
+                    // -- but Warsh's own (its letters and marks need it).
+                    style: quranTextStyle(
+                      color: quranTextColor,
+                      fontFamily: ref.watch(riwayahProvider) == Riwayah.warsh
+                          ? warshFontFamily
+                          : null,
+                    ),
                   ),
                 ),
               ],

@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "允许",
   "listenSurahsOf": "114 章中的 {count} 章",
   "riwayah": "传述",
-  "riwayahWarshNote": "沃尔什传述按节显示，使用其自己的经节编号。译文和音频按哈夫斯传述，诵读检查已关闭：它只支持哈夫斯。"
+  "riwayahWarshNote": "沃什传本自己的页面、经文和节号。译文和音频沿用哈夫斯传本。诵读会跟随您，但不标记错误：检查只认识哈夫斯传本。",
+  "recTrackingOnlyNote": "选择沃什传本时，诵读只跟随您：不标记、不提醒、不评分任何错误（检查只认识哈夫斯传本）。",
+  "riwayahWarshDialogTitle": "沃什传本不支持错误检测",
+  "riwayahWarshDialogBody": "所有诵读模式仍会跟随您的诵读，但不会标记或提醒错误：检查只认识哈夫斯传本。"
 }

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../quran/application/riwayah.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../quran/domain/models/quran_location.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/routing/quran_location_routing.dart';
@@ -121,14 +125,16 @@ class _Section extends StatelessWidget {
   }
 }
 
-class _ArabicResultRow extends StatelessWidget {
+class _ArabicResultRow extends ConsumerWidget {
   const _ArabicResultRow({required this.hit, required this.onTap});
 
   final ArabicTextSearchHit hit;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Warsh chosen: its text (the repository's), font and numbers.
+    final riwayah = ref.watch(riwayahTextProvider).value;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -141,7 +147,8 @@ class _ArabicResultRow extends StatelessWidget {
           spacing: TahfeezSpacing.xs,
           children: [
             Text(
-              '${hit.chapterNo}:${hit.verseNo}',
+              riwayah?.ayahs[hit.ayahId]?.label(hit.chapterNo) ??
+                  '${hit.chapterNo}:${hit.verseNo}',
               style: Theme.of(context).textTheme.labelMedium,
             ),
             Directionality(
@@ -151,6 +158,7 @@ class _ArabicResultRow extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: quranTextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
+                  fontFamily: riwayah?.fontFamily,
                   fontSize: 20,
                 ),
               ),

@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Ruxsat berish",
   "listenSurahsOf": "114 suradan {count} tasi",
   "riwayah": "Rivoyat",
-  "riwayahWarshNote": "Varsh oyatma-oyat, o‘z raqamlanishi bilan ko‘rsatiladi. Tarjimalar va audio Hafsga ko‘ra, qiroatni tekshirish esa o‘chiq: u faqat Hafsni biladi."
+  "riwayahWarshNote": "Varshning oʻz sahifalari, matni va oyat raqamlari. Tarjimalar va audio Hafs boʻyicha. Qiroat sizni kuzatib boradi, lekin xatolarni belgilamaydi: tekshiruv faqat Hafsni biladi.",
+  "recTrackingOnlyNote": "Varshda qiroat faqat sizni kuzatib boradi: xatolar belgilanmaydi, ogohlantirilmaydi va baholanmaydi (tekshiruv faqat Hafsni biladi).",
+  "riwayahWarshDialogTitle": "Varsh bilan xatolarni aniqlash mavjud emas",
+  "riwayahWarshDialogBody": "Barcha qiroat rejimlari qiroatingizni kuzatishda davom etadi, lekin xatolarni belgilamaydi va ogohlantirmaydi: tekshiruv faqat Hafsni biladi."
 }

@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'tool/quran_data/sources/quran-ws'
 APP = ROOT / 'assets/quran/quran_dataset.json'
 OUT = ROOT / 'assets/quran/riwayat/warsh.json'
+PAGES_OUT = ROOT / 'assets/quran/riwayat/warsh_pages.json'
 FONT_OUT = ROOT / 'assets/fonts/UthmanicWarsh-v-3.0.ttf'
 FONT_SHA = 'b644f1c6665baa95c9c0ab40b01a7f3e89edc42a0f50d3b244318a843bec81a9'
 
@@ -155,6 +156,7 @@ def main():
         last_word.add(b - 1)
 
     used = set()
+    app_word_of = [None] * len(words)  # Warsh index -> (ayahId, k)
     ayahs = []
     for ayah_id in ids:
         n_words = len(app_words[ayah_id])
@@ -165,6 +167,7 @@ def main():
             for n in nums:
                 i = index_of[n]
                 used.add(i)
+                app_word_of[i] = (ayah_id, k)
                 ref = ayah_of_word[i]
                 if ref is not None and ref[0] != ayah_id // 1000:
                     fail(f'{ayah_id}:{k} in Warsh surah {ref[0]}')
@@ -208,10 +211,78 @@ def main():
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+    pages = build_pages(warsh, words, app_word_of, ayah_of_word, last_word)
+    PAGES_OUT.write_text(json.dumps(pages, ensure_ascii=False,
+                                    separators=(',', ':')))
+    print(f'{PAGES_OUT.relative_to(ROOT)}: {PAGES_OUT.stat().st_size:,} '
+          f'bytes, {len(pages["pages"])} pages')
+    for name in ('ayah-marker', 'surah-header'):
+        svg = (SRC / f'warsh-{name}.svg').read_text()
+        (OUT.parent / f'warsh-{name}.svg').write_text(svg)
     FONT_OUT.parent.mkdir(parents=True, exist_ok=True)
     FONT_OUT.write_bytes(font)
     print(f'{OUT.relative_to(ROOT)}: {OUT.stat().st_size:,} bytes, '
           f'{len(ayahs)} ayahs')
+
+
+def build_pages(warsh, words, app_word_of, ayah_of_word, last_word):
+    """The Warsh printed pages (quran-ws's page breaks, read from the
+    release; lines reconstructed from its line breaks): each page's 15 slots
+    — a surah's header, its basmalah (not Al-Fatihah's, a numbered line of
+    words; not At-Tawbah's), lines of words. A word is the app word it
+    stands on ([ayahId, word index, Warsh text]: Warsh words on one app word
+    joined); a number after a word is the Warsh ayah ending there."""
+    n = len(words)
+    page_starts = warsh['page_starts'] + [n]
+    line_starts = warsh['line_starts']
+    surah_at = {w: k + 1 for k, w in enumerate(warsh['surah_starts'])}
+    line_set = set(line_starts)
+    for w in surah_at:
+        if w not in line_set:
+            fail(f'surah starting mid-line at word {w}')
+    pages, ayah_page = [], {}
+    line_bounds = line_starts + [n]
+    li = 0
+    for p in range(len(warsh['page_starts'])):
+        a, b = page_starts[p], page_starts[p + 1]
+        slots = []
+        while li < len(line_starts) and line_starts[li] < b:
+            s, e = line_bounds[li], line_bounds[li + 1]
+            if s < a:
+                fail(f'line {li} before page {p + 1}')
+            if s in surah_at:
+                surah = surah_at[s]
+                slots.append(['h', surah])
+                if surah not in (1, 9):
+                    slots.append(['b'])
+            items = []
+            for i in range(s, e):
+                ref = app_word_of[i]
+                if ref is None:
+                    fail(f'Warsh word {i} on no app word')
+                ayah_page.setdefault(ref[0], p + 1)
+                if items and isinstance(items[-1], list) and \
+                        tuple(items[-1][:2]) == ref:
+                    items[-1][2] += ' ' + words[i]
+                else:
+                    items.append([ref[0], ref[1], words[i]])
+                if i in last_word:
+                    items.append(ayah_of_word[i][1])
+            slots.append(['t', items])
+            li += 1
+        pages.append(slots)
+    if len(pages) != 604 or len(ayah_page) != 6236:
+        fail(f'{len(pages)} pages, {len(ayah_page)} ayahs paged')
+
+    def page_of(word):
+        return next(p for p in range(604) if page_starts[p + 1] > word) + 1
+
+    return {
+        'pages': pages,
+        'ayahPage': {str(k): v for k, v in sorted(ayah_page.items())},
+        'juzPages': [page_of(w) for w in warsh['juz_starts']],
+        'hizbPages': [page_of(w) for w in warsh['hizb_starts']],
+    }
 
 
 main()

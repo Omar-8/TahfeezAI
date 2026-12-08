@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/ui/settings_search.dart';
+import '../../../quran/application/riwayah.dart';
 import '../../../core/theme/components/tahfeez_card.dart'
     show TahfeezGlassSurface;
 
@@ -430,6 +431,7 @@ Future<RecitationHint?> _recitationHint(BuildContext context) async {
   final app = ProviderScope.containerOf(context, listen: false);
   if (!app.read(appTipsEnabledProvider)) return null;
   if (!app.read(liveRecognitionEnabledProvider)) return null;
+  if (app.read(recitationTrackingOnlyProvider)) return null;
   if (app.read(guideProvider) != null) return null;
   if (app.exists(followAlongControllerProvider) &&
       app.read(followAlongControllerProvider) != null) {
@@ -696,6 +698,21 @@ class LiveRecitationBar extends ConsumerWidget {
       final session = ref.read(recitationSessionControllerProvider);
       if (!session.isActive) return;
       if (next == null || next.owner != previous?.owner) {
+        unawaited(
+          ref.read(recitationSessionControllerProvider.notifier).stop(),
+        );
+      }
+    });
+
+    // Another riwayah chosen: its pages drawn afresh under the recitation,
+    // whose words and checking change — it ends (Follow along with it).
+    ref.listen(riwayahProvider, (previous, next) {
+      if (previous == next) return;
+      if (ref.exists(followAlongControllerProvider) &&
+          ref.read(followAlongControllerProvider) != null) {
+        unawaited(ref.read(followAlongControllerProvider.notifier).stop());
+      }
+      if (ref.read(recitationSessionControllerProvider).isActive) {
         unawaited(
           ref.read(recitationSessionControllerProvider.notifier).stop(),
         );
@@ -3088,7 +3105,33 @@ class _HifzSettingsSheetState extends ConsumerState<_HifzSettingsSheet>
                       children: [
                         SingleChildScrollView(
                           padding: const EdgeInsets.only(top: 8),
-                          child: _recitationSettings(context),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Warsh: what is judged (nothing), above the
+                              // settings it overrides.
+                              if (ref.watch(recitationTrackingOnlyProvider))
+                                Padding(
+                                  key: const ValueKey('hifz-tracking-only'),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    4,
+                                    16,
+                                    8,
+                                  ),
+                                  child: Text(
+                                    l10n.recTrackingOnlyNote,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                  ),
+                                ),
+                              _recitationSettings(context),
+                            ],
+                          ),
                         ),
                         const SingleChildScrollView(
                           padding: EdgeInsets.fromLTRB(16, 16, 16, 16),

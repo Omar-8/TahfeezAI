@@ -1099,7 +1099,7 @@ class _AyahBlock extends ConsumerWidget {
                 child: Text(
                   other == null
                       ? '${verse.chapterNo}:${verse.verseNo}'
-                      : riwayahAyahLabel(verse.chapterNo, other),
+                      : other.label(verse.chapterNo),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.primary,
                   ),

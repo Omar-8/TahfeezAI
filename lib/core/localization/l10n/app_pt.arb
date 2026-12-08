@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Permitir",
   "listenSurahsOf": "{count} de 114 suratas",
   "riwayah": "Riwaya",
-  "riwayahWarshNote": "Warsh é mostrado versículo a versículo, com a sua própria numeração. As traduções e o áudio seguem Hafs, e a verificação da recitação fica desligada: só conhece Hafs."
+  "riwayahWarshNote": "As páginas, o texto e a numeração próprios de Warsh. As traduções e o áudio seguem Hafs. A recitação acompanha você, mas não marca erros: a verificação só conhece Hafs.",
+  "recTrackingOnlyNote": "Com Warsh, a recitação só acompanha você: nenhum erro é marcado, avisado ou avaliado (a verificação só conhece Hafs).",
+  "riwayahWarshDialogTitle": "A deteção de erros não está disponível com Warsh",
+  "riwayahWarshDialogBody": "Todos os modos de recitação continuarão a seguir a sua recitação, mas não marcarão nem avisarão erros: a verificação só conhece Hafs."
 }

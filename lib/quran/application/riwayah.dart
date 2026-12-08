@@ -81,6 +81,22 @@ class RiwayahAyah {
 
   /// The number of the riwayah's ayah ending after word [k], if one does.
   int? endAfter(int k) => ends.contains(k) ? ayahOf(k) : null;
+
+  /// Its reference in the riwayah: its surah and the numbers of the ayahs
+  /// its words are in ("2:1", "1:6–7") — Al-Fatihah's basmalah, not counted
+  /// in Warsh, by name ("1 · البسملة").
+  String label(int surahNo) => ayahOf(words.length - 1) == 0
+      ? '$surahNo · ${numbers()}'
+      : '$surahNo:${numbers()}';
+
+  /// The riwayah's number(s) of the ayahs its words are in: "5", "6–7";
+  /// "البسملة" for Al-Fatihah's basmalah, not counted in Warsh.
+  String numbers() {
+    final last = ayahOf(words.length - 1);
+    if (last == 0) return 'البسملة';
+    final from = first == 0 ? 1 : first;
+    return from == last ? '$last' : '$from–$last';
+  }
 }
 
 /// A riwayah's text over the app's ayahs, by ayah id.

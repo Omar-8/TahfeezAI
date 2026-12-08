@@ -22,6 +22,7 @@ import '../../../core/storage/storage_providers.dart';
 import '../../../core/ui/full_bleed_content.dart';
 import '../../../quran/domain/models/quran_location.dart';
 import '../../../quran/domain/models/quran_refs.dart';
+import '../../../quran/application/riwayah.dart';
 import '../../../quran/quran_providers.dart';
 import '../../../memorization/domain/test_grading.dart';
 import '../../../memorization/memorization_providers.dart';
@@ -250,6 +251,17 @@ class HifzSettings {
   /// Colour recited words: correct green, skipped yellow, wrong red.
   final bool colorWords;
 
+  /// As they apply when recitation only follows the reciter
+  /// ([recitationTrackingOnlyProvider]): no mistake marked, alerted,
+  /// hinted at or held on.
+  HifzSettings trackingOnly() => copyWith(
+    strict: false,
+    showMistakes: false,
+    alert: MistakeAlert.off,
+    tajweedAlert: MistakeAlert.off,
+    mistakeHints: false,
+  );
+
   HifzSettings copyWith({
     bool? strict,
     bool? highlightCurrent,
@@ -362,20 +374,43 @@ class HifzSettings {
   }
 }
 
+/// Whether recitation only follows the reciter, judging nothing: under
+/// Warsh, whose recitation the model (trained on Hafs) would mark wrong
+/// where the riwayat differ (owner, 2026-12-08: Loop and Follow along on,
+/// tracking only). No marks, alerts, hints, holds until corrected, grades
+/// or results.
+final recitationTrackingOnlyProvider = Provider<bool>(
+  (ref) => ref.watch(riwayahProvider) == Riwayah.warsh,
+);
+
 class HifzSettingsController extends Notifier<HifzSettings> {
   static const storageKey = 'hifz.settings.v1';
 
+  /// The settings as chosen and saved; [state]: as they apply (tracking
+  /// only: [HifzSettings.trackingOnly]).
+  var _saved = const HifzSettings();
+  var _restoring = false;
+
   @override
   HifzSettings build() {
-    unawaited(_restore());
-    return const HifzSettings();
+    // A riwayah chosen: the settings applied anew.
+    ref.listen(recitationTrackingOnlyProvider, (_, _) => state = _applied());
+    if (!_restoring) {
+      _restoring = true;
+      unawaited(_restore());
+    }
+    return _applied();
   }
+
+  HifzSettings _applied() =>
+      ref.read(recitationTrackingOnlyProvider) ? _saved.trackingOnly() : _saved;
 
   Future<void> _restore() async {
     try {
       final raw = await ref.read(browserStorageProvider).getString(storageKey);
       if (raw != null && ref.mounted) {
-        state = HifzSettings.fromJson(jsonDecode(raw));
+        _saved = HifzSettings.fromJson(jsonDecode(raw));
+        state = _applied();
       }
     } catch (_) {
       // Defaults.
@@ -383,11 +418,21 @@ class HifzSettingsController extends Notifier<HifzSettings> {
   }
 
   void update(HifzSettings settings) {
-    state = settings;
+    // Tracking only: what it turns off stays as chosen for Hafs.
+    _saved = ref.read(recitationTrackingOnlyProvider)
+        ? settings.copyWith(
+            strict: _saved.strict,
+            showMistakes: _saved.showMistakes,
+            alert: _saved.alert,
+            tajweedAlert: _saved.tajweedAlert,
+            mistakeHints: _saved.mistakeHints,
+          )
+        : settings;
+    state = _applied();
     unawaited(
       ref
           .read(browserStorageProvider)
-          .setString(storageKey, jsonEncode(settings.toJson())),
+          .setString(storageKey, jsonEncode(_saved.toJson())),
     );
   }
 }
@@ -2138,9 +2183,11 @@ class HifzController extends Notifier<HifzState> {
     );
     if (!ref.mounted || !identical(_judge, judge) || !_checkingPass) return;
     _checkingPass = false;
+    // (Tracking only: nothing held on, the loop goes on.)
     final mistake =
-        words ||
-        hasPronunciationMistake(pronunciation, ayahIds: ayahs, pass: pass);
+        !ref.read(recitationTrackingOnlyProvider) &&
+        (words ||
+            hasPronunciationMistake(pronunciation, ayahIds: ayahs, pass: pass));
     if (mistake) {
       state = _withLoop(
         state,
@@ -2398,7 +2445,10 @@ class HifzController extends Notifier<HifzState> {
         at: at,
         hidden: (ayahId) => !readVisible.contains(ayahId),
       );
-      if (attempts.isNotEmpty) await recorder(attempts);
+      // Tracking only: nothing judged, so nothing graded (nor shown).
+      if (attempts.isNotEmpty && !ref.read(recitationTrackingOnlyProvider)) {
+        await recorder(attempts);
+      }
     }());
   }
 

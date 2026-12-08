@@ -308,7 +308,10 @@ class FollowAlongController extends Notifier<FollowAlongState?> {
           ayahIds: done.part.toSet(),
           pass: pass,
         );
-    if (done.options.strict && mistake) {
+    // (Tracking only: nothing held on.)
+    if (done.options.strict &&
+        mistake &&
+        !ref.read(recitationTrackingOnlyProvider)) {
       // The session kept (paused), its marks in view: the user looks them
       // over, then tries again or skips on.
       state = done.copyWith(phase: FollowAlongPhase.review);

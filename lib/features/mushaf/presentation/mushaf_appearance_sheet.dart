@@ -164,7 +164,12 @@ class RiwayahChoice extends ConsumerWidget {
                 key: ValueKey('riwayah-${r.name}'),
                 label: Text(r.arabicName, textDirection: TextDirection.rtl),
                 selected: r == selected,
-                onSelected: (_) => ref.read(riwayahProvider.notifier).set(r),
+                onSelected: (_) {
+                  if (r == selected) return;
+                  ref.read(riwayahProvider.notifier).set(r);
+                  // Warsh chosen: no mistake detection (owner, 2026-12-08).
+                  if (r == Riwayah.warsh) showWarshNoMistakesDialog(context);
+                },
               ),
           ],
         ),
@@ -181,4 +186,26 @@ class RiwayahChoice extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Told on switching to Warsh: recitation still follows, but no mistake is
+/// detected — the checking knows Hafs only (`recitationTrackingOnlyProvider`).
+Future<void> showWarshNoMistakesDialog(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      key: const ValueKey('riwayah-warsh-dialog'),
+      icon: const Icon(Icons.info_outline),
+      title: Text(l10n.riwayahWarshDialogTitle),
+      content: Text(l10n.riwayahWarshDialogBody),
+      actions: [
+        FilledButton(
+          key: const ValueKey('riwayah-warsh-dialog-ok'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
+    ),
+  );
 }

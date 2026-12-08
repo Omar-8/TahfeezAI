@@ -88,7 +88,7 @@ class _SimilarAyahTile extends ConsumerWidget {
         if (s.surah.surahNo == chapterNo) s.localizedName ?? s.arabicName,
     ].firstOrNull;
     final words = ref.watch(ayahCanonicalWordsProvider(id)).value;
-    final font = ref.watch(ayahViewPreferencesProvider).quranFont.family;
+    final font = ref.watch(quranTextFontProvider);
     final base = TextStyle(
       fontFamily: font,
       fontSize: 22,

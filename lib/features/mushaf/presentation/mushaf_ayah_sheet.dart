@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+
+import '../../../quran/application/riwayah.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -218,7 +221,9 @@ class _AyahDetailSheetBody extends ConsumerWidget {
         if (s.surah.surahNo == chapterNo) s.localizedName ?? s.arabicName,
     ].firstOrNull;
     final words = ref.watch(ayahCanonicalWordsProvider(ayahId)).value;
-    final tajweed = view.showTajweed
+    // (Tajweed colours are Hafs's: not over Warsh.)
+    final tajweed =
+        view.showTajweed && ref.watch(riwayahProvider) != Riwayah.warsh
         ? ref.watch(tajweedIndexProvider).value
         : null;
     final meanings = view.showWordMeanings
@@ -252,9 +257,18 @@ class _AyahDetailSheetBody extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  surahName == null
-                      ? '$chapterNo:$verseNo'
-                      : l10n.homeDailyAyahReferenceNamed(surahName, verseNo),
+                  // Warsh: its own numbers.
+                  switch (ref.watch(riwayahTextProvider).value?.ayahs[ayahId]) {
+                    final warsh? when surahName == null => warsh.label(
+                      chapterNo,
+                    ),
+                    final warsh? => '$surahName · ${warsh.numbers()}',
+                    null when surahName == null => '$chapterNo:$verseNo',
+                    null => l10n.homeDailyAyahReferenceNamed(
+                      surahName!,
+                      verseNo,
+                    ),
+                  },
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -318,7 +332,7 @@ class _AyahDetailSheetBody extends ConsumerWidget {
                             hidden: false,
                             style: null,
                             colors: colors,
-                            fontFamily: view.quranFont.family,
+                            fontFamily: ref.watch(quranTextFontProvider),
                             // Its meaning, transliteration and audio.
                             onTap: () => showWordDetailSheet(
                               context,

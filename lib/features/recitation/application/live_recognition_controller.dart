@@ -9,20 +9,15 @@ import '../../../ai/speech/recognition_latency_tracker.dart';
 import '../../../ai/speech/unavailable_live_recognizer.dart';
 import '../../../ai/speech/web_recognizer_factory.dart';
 import '../../../core/core_providers.dart';
-import '../../../quran/application/riwayah.dart';
 import 'recitation_ai_config.dart';
 import 'recitation_providers.dart';
 import 'recitation_session_controller.dart';
 
-/// Whether live recognition runs during a session at all (never with
-/// Warsh chosen): on Android, iOS
+/// Whether live recognition runs during a session at all: on Android, iOS
 /// and the web (the on-device model; in the browser, ONNX Runtime Web),
 /// every build alike. Elsewhere (desktop development) only in development
 /// builds.
 final liveRecognitionEnabledProvider = Provider<bool>((ref) {
-  // Warsh: the model and its references are Hafs's — a Warsh reader would
-  // be marked wrong where the riwayat differ (docs/RIWAYAH_WARSH.md).
-  if (ref.watch(riwayahProvider) == Riwayah.warsh) return false;
   final capabilities = ref.watch(platformCapabilitiesProvider);
   return capabilities.isAndroid ||
       capabilities.isIOS ||

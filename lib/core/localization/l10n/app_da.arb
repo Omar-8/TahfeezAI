@@ -1090,5 +1090,8 @@
   "prayerExactAllow": "Tillad",
   "listenSurahsOf": "{count} af 114 suraer",
   "riwayah": "Riwayah",
-  "riwayahWarshNote": "Warsh vises vers for vers med sin egen versnummerering. Oversættelser og lyd følger Hafs, og recitationstjek er slået fra: det kender kun Hafs."
+  "riwayahWarshNote": "Warshs egne sider, tekst og versnumre. Oversættelser og lyd følger Hafs. Recitationen følger dig, men markerer ingen fejl: tjekket kender kun Hafs.",
+  "recTrackingOnlyNote": "Med Warsh følger recitationen kun med: ingen fejl markeres, advares om eller bedømmes (tjekket kender kun Hafs).",
+  "riwayahWarshDialogTitle": "Fejlregistrering er ikke tilgængelig med Warsh",
+  "riwayahWarshDialogBody": "Alle recitationstilstande følger stadig din recitation, men markerer eller advarer ikke om fejl: tjekket kender kun Hafs."
 }

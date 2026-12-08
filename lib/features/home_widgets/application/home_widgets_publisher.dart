@@ -423,7 +423,8 @@ class HomeWidgetsPublisher extends Notifier<void> {
     if (!await ref.read(hasInstalledQuranDatasetProvider.future)) {
       return const [];
     }
-    final repository = ref.read(quranRepositoryProvider);
+    // (Hafs: the widget's font has no Warsh marks.)
+    final repository = ref.read(hafsQuranRepositoryProvider);
     final language = l10n.localeName.split('_').first;
     final slugs = ref.read(shownTranslationSlugsProvider);
     final out = <WidgetAyah>[];
