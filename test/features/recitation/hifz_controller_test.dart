@@ -321,7 +321,7 @@ void main() {
     final acoustic = container.read(
       acousticVerificationControllerProvider.notifier,
     ) as _Acoustic;
-    // A word's quick early verdict: marked as checking, no alert.
+    // A word's quick early verdict, not sure: still green, no alert.
     acoustic.put({
       word: const AcousticWordResult(
         RecitationErrorType.wrongVowel,
@@ -333,7 +333,7 @@ void main() {
     expect(vibrations, 0);
     expect(
       container.read(mushafWordOverlayProvider)!.marks[word],
-      MushafWordMark.checking,
+      MushafWordMark.correct,
     );
     // The ayah's check withdraws it: the mark goes, no alert.
     acoustic.put({

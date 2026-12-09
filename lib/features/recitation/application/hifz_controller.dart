@@ -1142,15 +1142,16 @@ class HifzController extends Notifier<HifzState> {
   /// A recited word's colour from its pronunciation check.
   /// (Only [pass]'s verdict: a loop's earlier repetitions of the word are
   /// not this one.)
-  /// (A quick early verdict shows at once: in full if it is
-  /// [AcousticWordResult.isSure], else softly, as [MushafWordMark.checking],
-  /// until the ayah's check confirms it — and alerts — or withdraws it.)
+  /// (A quick early verdict shows at once only if it is
+  /// [AcousticWordResult.isSure]; any other stays green until the ayah's
+  /// check confirms it — marked then, and alerting — or withdraws it.
+  /// Owner, 2026-12-09: no soft "checking" colour in between.)
   static MushafWordMark _pronunciationMark(AcousticWordResult? a, int pass) =>
-      a == null || !a.isMistake || a.pass != pass
+      a == null || !a.isMistake || a.pass != pass || !a.isSure
       ? MushafWordMark.correct
-      : a.isSure
-      ? (a.isTajweedOnly ? MushafWordMark.tajweed : MushafWordMark.tashkeel)
-      : MushafWordMark.checking;
+      : a.isTajweedOnly
+      ? MushafWordMark.tajweed
+      : MushafWordMark.tashkeel;
 
   /// [marks] as the settings show them: with mistakes not shown, no word
   /// marked skipped, wrong or mispronounced (nor the band of a pending

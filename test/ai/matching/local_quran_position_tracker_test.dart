@@ -210,6 +210,93 @@ void main() {
       }
     });
 
+    group('a pause cut inside a word', () {
+      // Owner's phone, 4:48 (2026-12-09): the chunk ended inside «لَا» of
+      // «إِنَّ ٱللَّهَ لَا يَغْفِرُ», its first sounds lost to the cut, and
+      // «لَا» fitted to what was left — marked wrong, said right.
+      final ref = loadTestReference();
+      final words = [for (var w = 0; w < 7; w++) (ayahId: 4048, wordIndex: w)];
+      final tokens = [
+        for (final t in ref.span(words).tokens)
+          if (!t.optional && !t.unitFinalVowel) t,
+      ];
+      final la = tokens.indexWhere((t) => t.word.wordIndex == 2);
+      final classes = quranPhoneticVocabulary.length;
+
+      /// Frames for [ts], the last [faint] heard faintly (blank first).
+      AcousticFrames heard(List<int> ts, {int faint = 0, int silence = 0}) {
+        final rows = <List<double>>[];
+        void frame(int top, [int? second]) => rows.add([
+          for (var k = 0; k < classes; k++)
+            k == top ? -0.1 : (k == second ? -2.5 : -20),
+        ]);
+        frame(ctcBlank);
+        for (var i = 0; i < ts.length; i++) {
+          final weak = i >= ts.length - faint;
+          frame(weak ? ctcBlank : ts[i], weak ? ts[i] : null);
+          frame(weak ? ctcBlank : ts[i], weak ? ts[i] : null);
+          frame(ctcBlank);
+        }
+        for (var i = 0; i < silence; i++) {
+          rows.add([for (var k = 0; k < classes; k++) k == ctcBlank ? 0 : -20]);
+        }
+        return AcousticFrames(
+          frames: rows.length,
+          classes: classes,
+          logProbs: Float32List.fromList([for (final r in rows) ...r]),
+          frameDuration: const Duration(milliseconds: 40),
+        );
+      }
+
+      List<WordHeard> run(List<AcousticFrames> chunks) {
+        final tracker = LocalQuranPositionTracker(corpus, loadTestPhonemes)
+          ..start(anchor: corpus.positionOf(words.first)!, trustAnchor: true);
+        final out = <QuranMatchEvent>[];
+        var at = 0;
+        for (final f in chunks) {
+          for (var i = 0; i < f.frames; i += 4) {
+            final to = math.min(f.frames, i + 4);
+            out.addAll(
+              tracker.onFrames(TimedAcousticFrames(at + i, f.slice(i, to - 1))),
+            );
+          }
+          at += f.frames;
+          out.addAll(tracker.flush()); // the "pause"
+        }
+        return out.whereType<WordHeard>().toList();
+      }
+
+      for (final k in [1, 2]) {
+        test('$k sound(s) of the next word before the cut: not wrong', () {
+          final heardWords = run([
+            heard([for (final t in tokens.take(la + k)) t.token], faint: k),
+            heard([for (final t in tokens.skip(la + k)) t.token]),
+          ]);
+          final laHeard = heardWords.lastWhere(
+            (h) => h.ref == (ayahId: 4048, wordIndex: 2),
+          );
+          expect(laHeard.similarity, greaterThanOrEqualTo(0.75));
+        });
+      }
+
+      test('after a real (silent) pause a wrong next word is still wrong', () {
+        // «إِنَّ ٱللَّهَ», silence, then «مَا» (4:48:9) for «لَا».
+        final ma = [
+          for (final t in ref.span([(ayahId: 4048, wordIndex: 8)]).tokens)
+            if (!t.optional && !t.unitFinalVowel) t.token,
+        ];
+        final heardWords = run([
+          heard([for (final t in tokens.take(la)) t.token], silence: 12),
+          heard([...ma, for (final t in tokens.skip(la + 3)) t.token]),
+        ]);
+        final laHeard = heardWords.where(
+          (h) => h.ref == (ayahId: 4048, wordIndex: 2),
+        );
+        expect(laHeard, isNotEmpty);
+        expect(laHeard.every((h) => h.similarity < 0.75), isTrue);
+      });
+    });
+
     test('a word that begins as the last one ended is followed', () {
       // «إِلَّا ٱلَّذِينَ» (103:3) said joined: «ءِللَ للَذِۦنَ». The held end
       // of «إِلَّا» must not swallow the start of «ٱلَّذِينَ».

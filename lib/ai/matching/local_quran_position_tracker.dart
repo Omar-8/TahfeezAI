@@ -310,6 +310,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     _tail = const {};
     lastPlacedFrame = null;
     _lastPlacedWord = null;
+    _cutWord = null;
   }
 
   @override
@@ -376,6 +377,16 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
       _log('dropping ${_frames.end - _mark - config.maxPendingFrames} frames');
       _mark = _frames.end - config.maxPendingFrames;
     }
+    // A "pause" cut inside speech: the next word's first sounds may be
+    // lost to this side of the cut (or taken into the word before).
+    if (flush && _cutWord == null && _soundAtEnd()) {
+      final last = _lastPlacedWord;
+      // From the cut on: what was heard after the last word, up to it,
+      // may be the next word's lost start.
+      if (last != null) {
+        _cutWord = (position: last.position, end: _frames.end - 1);
+      }
+    }
     // Kept from the last placed word on (within the pending limit): frames
     // the model heard as silence may hold the next words («وَمَا هُم» said
     // aloud, heard as blanks), for the alignment at a pause.
@@ -433,7 +444,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     var cost = 0.0;
     for (var k = 0; k < fit.tokens.length; k++) {
       final t = fit.tokens[k];
-      if (t.word != word || t.optional || t.unitFinalVowel) continue;
+      if (t.word != word || _droppable(fit.tokens, k)) continue;
       final s = fit.spans[k];
       if (s == null) return false;
       for (var f = s.start; f <= s.end; f++) {
@@ -490,7 +501,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     for (var k = 0; k < fit.tokens.length; k++) {
       final t = fit.tokens[k];
       final s = fit.spans[k];
-      if (s == null || t.optional || t.unitFinalVowel) continue;
+      if (s == null || _droppable(fit.tokens, k)) continue;
       if (_positionOf(t) != fit.firstWord) continue;
       for (var f = s.start; f <= s.end; f++) {
         cost += fit.excess[f];
@@ -507,7 +518,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     for (var k = 0; k < fit.tokens.length; k++) {
       final t = fit.tokens[k];
       final s = fit.spans[k];
-      if (s == null || t.optional || t.unitFinalVowel) continue;
+      if (s == null || _droppable(fit.tokens, k)) continue;
       final p = _positionOf(t);
       sounds[p] = (sounds[p] ?? 0) + 1;
       for (var f = s.start; f <= s.end; f++) {
@@ -537,6 +548,19 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
       f++
     ) {
       if (!_frames.isBlank(f)) return true;
+    }
+    return false;
+  }
+
+  /// Whether any of the last 3 frames holds some sound, however faint
+  /// ([_FrameBuffer.hasSound]).
+  bool _soundAtEnd() {
+    for (
+      var f = math.max(_frames.start, _frames.end - 3);
+      f < _frames.end;
+      f++
+    ) {
+      if (_frames.hasSound(f)) return true;
     }
     return false;
   }
@@ -1196,7 +1220,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     final a = ctcForcedAlign(
       window,
       [for (final t in tokens) t.token],
-      optional: [for (final t in tokens) t.optional || t.unitFinalVowel],
+      optional: [for (var k = 0; k < tokens.length; k++) _droppable(tokens, k)],
       startAt: flexible ? startAt : null,
       // [complete]: only at the end of a word, not partway through one;
       // [toEnd]: only at the end of [last].
@@ -1212,7 +1236,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     var start = window.frames, alignedEnd = -1;
     var requiredPlaced = 0, required = 0;
     for (var k = 0; k < tokens.length; k++) {
-      final isRequired = !(tokens[k].optional || tokens[k].unitFinalVowel);
+      final isRequired = !_droppable(tokens, k);
       final s = a.spans[k];
       if (s == null) continue;
       if (isRequired) requiredPlaced++;
@@ -1223,8 +1247,8 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
       }
     }
     if (start == window.frames) return null;
-    for (final t in tokens) {
-      if (!(t.optional || t.unitFinalVowel)) required++;
+    for (var k = 0; k < tokens.length; k++) {
+      if (!_droppable(tokens, k)) required++;
     }
     final excess = Float64List(window.frames);
     var prefixSpeech = 0, trailingSpeech = 0, pauseAfter = 0;
@@ -1296,6 +1320,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
     bool flush, {
     bool strict = false,
   }) {
+    final afterCut = _cutWord;
     final tokens = fit.tokens;
     final frames = fit.excess.length;
     // Units in order: (first token, last token).
@@ -1330,7 +1355,7 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
       var unitEnd = -1, unitStart = frames;
       for (var k = a; k <= b; k++) {
         final s = fit.spans[k];
-        final required = !(tokens[k].optional || tokens[k].unitFinalVowel);
+        final required = !_droppable(tokens, k);
         if (s == null) {
           if (required) complete = false;
           continue;
@@ -1509,6 +1534,18 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
       if (_cutAtPause && similarity < 0.75 && w.cost < config.wrongWordCost) {
         similarity = 0.75;
       }
+      // The word after one placed at such a cut: its first sounds were
+      // taken into the word before (owner's «ٱللَّهَ لَا», 4:48: the chunk
+      // ended inside «لَا», «ٱللَّهَ» placed through its «لَا» and «لَا»
+      // left two frames, cost 5.97, marked wrong; 2026-12-09) — left to the
+      // pronunciation check too.
+      final cut = afterCut;
+      if (cut != null &&
+          similarity < 0.75 &&
+          w.words.first == cut.position + 1 &&
+          from + w.start - cut.end <= _joinedGap) {
+        similarity = 0.75;
+      }
       if (similarity < 0.75 &&
           w.cost < _joinedHamdCost &&
           _joinedOnFromBasmala(w.words.first, from + w.start)) {
@@ -1530,8 +1567,14 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
         _lastPlacedWord = (position: p, end: from + w.end);
       }
     }
+    _cutWord = _cutAtPause ? _lastPlacedWord : null;
     return events;
   }
+
+  /// The last word placed before a pause cut inside speech ([_cutAtPause],
+  /// or speech running to the audio's end at a flush): the word after it
+  /// is not marked wrong on its fit alone.
+  ({int position, int end})? _cutWord;
 
   /// The last word placed and the stream frame it ended on.
   ({int position, int end})? _lastPlacedWord;
@@ -1730,6 +1773,12 @@ class _FrameBuffer {
 
   double _at(int frame, int c) => _data[(frame - start) * classes + c];
 
+  /// Whether [frame] holds some sound: its blank under 95% (the model's
+  /// silence is surer than that; a faintly heard sound is not).
+  bool hasSound(int frame) => _at(frame, ctcBlank) < _soundBlankLog;
+
+  static final _soundBlankLog = math.log(0.95);
+
   int best(int frame) {
     var arg = 0;
     for (var c = 1; c < classes; c++) {
@@ -1766,4 +1815,22 @@ class _FrameBuffer {
     ),
     frameDuration: frameDuration,
   );
+}
+
+/// Whether [tokens]' [k]th sound may go unsaid in following: a marker, a
+/// vowel closing a sound unit (dropped at a stop), or a word's closing
+/// silah — the long vowel of «بِهِۦ» / «لَهُۥ» and the vowel before it,
+/// dropped at a stop anywhere ("بِهْ" at the waqf sign of 4:83, the
+/// owner's, marked wrong, 2026-12-09). Said or not, the pronunciation
+/// check judges it, with the pause forms.
+bool _droppable(List<PhoneticToken> tokens, int k) {
+  final t = tokens[k];
+  if (t.optional || t.unitFinalVowel) return true;
+  bool silah(int i) =>
+      i < tokens.length &&
+      tokens[i].kind == PhoneticTokenKind.long &&
+      (tokens[i].sourceChar == '\u06E6' || tokens[i].sourceChar == '\u06E5') &&
+      tokens[i].word == t.word &&
+      (i + 1 == tokens.length || tokens[i + 1].word != t.word);
+  return silah(k) || (t.kind == PhoneticTokenKind.vowel && silah(k + 1));
 }
