@@ -1,0 +1,175 @@
+<en-US>
+• Warsh 'an Nafi': its own Mushaf pages, text and ayah numbers. Recitation follows you but marks no mistakes
+• Several tafsirs at once, in the order you tick them
+• The Names of Allah, from the side menu
+• Recitation pauses while a sheet or menu is open, and goes on when it closes
+• Fewer false mistakes in recitation checks
+</en-US>
+<ar>
+• رواية ورش عن نافع: بصفحات مصحفها ونصها وترقيم آياتها. التلاوة تتابعك دون تحديد أخطاء
+• عدة تفاسير معًا، بالترتيب الذي تختاره
+• أسماء الله الحسنى، من القائمة الجانبية
+• تتوقف التلاوة مؤقتًا أثناء فتح نافذة أو قائمة، وتستأنف عند إغلاقها
+• أخطاء خاطئة أقل في تصحيح التلاوة
+</ar>
+<bn-BD>
+• ওয়ারশ আন নাফি: নিজস্ব মুসহাফ পৃষ্ঠা, পাঠ ও আয়াত নম্বর। তিলাওয়াত আপনাকে অনুসরণ করে, তবে ভুল চিহ্নিত করে না
+• একসাথে কয়েকটি তাফসির, আপনার বাছাই করা ক্রমে
+• আল্লাহর নামসমূহ, পাশের মেনু থেকে
+• কোনো শিট বা মেনু খোলা থাকলে তিলাওয়াত থেমে থাকে, বন্ধ হলে আবার চলে
+• তিলাওয়াত যাচাইয়ে ভুল সতর্কতা কম
+</bn-BD>
+<da-DK>
+• Warsh 'an Nafi': egne Mushaf-sider, tekst og versnumre. Recitationen følger dig, men markerer ingen fejl
+• Flere tafsirer på én gang, i den rækkefølge du vælger dem
+• Allahs navne, fra sidemenuen
+• Recitationen holder pause, mens et ark eller en menu er åben, og fortsætter, når den lukkes
+• Færre fejlagtige fejl i recitationstjekket
+</da-DK>
+<de-DE>
+• Warsh 'an Nafi': eigene Mushaf-Seiten, eigener Text und eigene Versnummern. Die Rezitation folgt dir, markiert aber keine Fehler
+• Mehrere Tafsire gleichzeitig, in der Reihenfolge deiner Auswahl
+• Die Namen Allahs, im Seitenmenü
+• Die Rezitation pausiert, solange ein Fenster oder Menü offen ist, und läuft danach weiter
+• Weniger falsche Fehler bei der Rezitationsprüfung
+</de-DE>
+<el-GR>
+• Warsh 'an Nafi: δικές του σελίδες Μουσχάφ, κείμενο και αρίθμηση στίχων. Η απαγγελία σε ακολουθεί χωρίς να σημειώνει λάθη
+• Πολλά ταφσίρ μαζί, με τη σειρά που τα επιλέγεις
+• Τα Ονόματα του Αλλάχ, από το πλευρικό μενού
+• Η απαγγελία σταματά προσωρινά όσο είναι ανοιχτό ένα παράθυρο ή μενού και συνεχίζει όταν κλείσει
+• Λιγότερα λανθασμένα λάθη στον έλεγχο απαγγελίας
+</el-GR>
+<es-ES>
+• Warsh 'an Nafi': sus propias páginas del Mushaf, texto y numeración de aleyas. La recitación te sigue sin marcar errores
+• Varios tafsires a la vez, en el orden en que los marques
+• Los Nombres de Alá, desde el menú lateral
+• La recitación se pausa mientras hay una hoja o un menú abierto y continúa al cerrarlo
+• Menos errores falsos al comprobar la recitación
+</es-ES>
+<fa>
+• روایت ورش از نافع: با صفحات مصحف، متن و شماره‌گذاری آیات خودش. تلاوت شما را دنبال می‌کند اما خطایی علامت نمی‌زند
+• چند تفسیر با هم، به ترتیبی که انتخاب می‌کنید
+• اسماء الله، از منوی کناری
+• تلاوت هنگام باز بودن یک برگه یا منو متوقف می‌شود و پس از بستن آن ادامه می‌یابد
+• خطاهای نادرست کمتر در بررسی تلاوت
+</fa>
+<fr-FR>
+• Warsh 'an Nafi : ses propres pages du Mushaf, son texte et sa numérotation des versets. La récitation vous suit sans marquer d'erreurs
+• Plusieurs tafsirs à la fois, dans l'ordre où vous les cochez
+• Les Noms d'Allah, depuis le menu latéral
+• La récitation se met en pause quand une fenêtre ou un menu est ouvert, puis reprend à sa fermeture
+• Moins de fausses erreurs dans la vérification de la récitation
+</fr-FR>
+<id>
+• Warsh 'an Nafi: halaman Mushaf, teks, dan penomoran ayatnya sendiri. Tilawah mengikuti Anda tanpa menandai kesalahan
+• Beberapa tafsir sekaligus, sesuai urutan yang Anda centang
+• Nama-nama Allah, dari menu samping
+• Tilawah berhenti sejenak saat lembar atau menu terbuka, lalu berlanjut setelah ditutup
+• Lebih sedikit kesalahan palsu dalam pemeriksaan tilawah
+</id>
+<ja-JP>
+• ワルシュ（ナーフィウ伝）：専用のムスハフのページ、本文、節番号。読誦は追従しますが、間違いは表示しません
+• 複数のタフスィールを同時に、選んだ順に表示
+• アッラーの御名（サイドメニューから）
+• シートやメニューを開いている間は読誦が一時停止し、閉じると再開
+• 読誦チェックの誤検出を削減
+</ja-JP>
+<kk>
+• Нафиғтан Варш риуаяты: өз Мұсхаф беттері, мәтіні мен аят нөмірлері. Қираат сізді қадағалайды, бірақ қате белгілемейді
+• Бірнеше тәпсір бірге, сіз таңдаған ретпен
+• Алланың есімдері, бүйірлік мәзірден
+• Парақ не мәзір ашық тұрғанда қираат кідіреді, жабылғанда жалғасады
+• Қираатты тексеруде жалған қателер азайды
+</kk>
+<ko-KR>
+• 나피의 와르쉬 전승: 고유의 무스하프 페이지, 본문, 절 번호. 낭송은 따라가지만 실수는 표시하지 않습니다
+• 여러 타프시르를 선택한 순서대로 함께 보기
+• 알라의 이름 (사이드 메뉴)
+• 시트나 메뉴가 열려 있는 동안 낭송이 일시 정지되고, 닫으면 이어집니다
+• 낭송 확인의 잘못된 오류 감소
+</ko-KR>
+<ms>
+• Warsh 'an Nafi: halaman Mushaf, teks dan penomboran ayatnya sendiri. Bacaan mengikuti anda tanpa menandakan kesilapan
+• Beberapa tafsir sekali gus, mengikut susunan yang anda tandakan
+• Nama-nama Allah, dari menu sisi
+• Bacaan berhenti seketika semasa helaian atau menu dibuka, dan bersambung apabila ditutup
+• Kurang kesilapan palsu dalam semakan bacaan
+</ms>
+<nl-NL>
+• Warsh 'an Nafi: eigen Mushaf-pagina's, tekst en versnummering. De recitatie volgt je, maar markeert geen fouten
+• Meerdere tafsirs tegelijk, in de volgorde waarin je ze aanvinkt
+• De Namen van Allah, via het zijmenu
+• De recitatie pauzeert zolang een venster of menu open is en gaat verder als het sluit
+• Minder onterechte fouten bij de recitatiecontrole
+</nl-NL>
+<pt-BR>
+• Warsh 'an Nafi: páginas do Mushaf, texto e numeração de versículos próprios. A recitação acompanha você sem marcar erros
+• Vários tafsirs ao mesmo tempo, na ordem em que você os marca
+• Os Nomes de Allah, no menu lateral
+• A recitação pausa enquanto uma janela ou menu está aberto e continua quando fecha
+• Menos erros falsos na verificação da recitação
+</pt-BR>
+<ru-RU>
+• Варш от Нафи: собственные страницы Мусхафа, текст и нумерация аятов. Чтение отслеживается, но ошибки не отмечаются
+• Несколько тафсиров сразу, в выбранном вами порядке
+• Имена Аллаха, в боковом меню
+• Чтение приостанавливается, пока открыта панель или меню, и продолжается после закрытия
+• Меньше ложных ошибок при проверке чтения
+</ru-RU>
+<sw>
+• Warsh 'an Nafi: kurasa zake za Msahafu, maandishi na namba za aya. Kisomo kinakufuata bila kuweka alama za makosa
+• Tafsiri kadhaa kwa pamoja, kwa mpangilio unaouchagua
+• Majina ya Allah, kutoka kwenye menyu ya pembeni
+• Kisomo kinasimama kwa muda wakati karatasi au menyu iko wazi, na kuendelea inapofungwa
+• Makosa machache ya uongo katika ukaguzi wa kisomo
+</sw>
+<tr-TR>
+• Nâfi' rivayetiyle Verş: kendi Mushaf sayfaları, metni ve ayet numaraları. Kıraat sizi takip eder ama hata işaretlemez
+• Birden çok tefsir bir arada, işaretlediğiniz sırayla
+• Allah'ın isimleri, yan menüden
+• Bir sayfa veya menü açıkken kıraat duraklar, kapanınca devam eder
+• Kıraat kontrolünde daha az yanlış hata
+</tr-TR>
+<ur>
+• ورش عن نافع: اپنے مصحف کے صفحات، متن اور آیات کی نمبرنگ۔ تلاوت آپ کے ساتھ چلتی ہے مگر غلطیاں نشان زد نہیں کرتی
+• ایک ساتھ کئی تفاسیر، آپ کی منتخب ترتیب میں
+• اللہ کے نام، سائیڈ مینو سے
+• کوئی شیٹ یا مینو کھلا ہو تو تلاوت رک جاتی ہے اور بند ہونے پر جاری رہتی ہے
+• تلاوت کی جانچ میں غلط نشاندہی کم
+</ur>
+<zh-CN>
+• 瓦尔什（传自纳菲尔）：专属的穆斯哈夫页面、经文和经节编号。诵读会跟随您，但不标记错误
+• 同时显示多部经注，按您勾选的顺序
+• 安拉的尊名（侧边菜单）
+• 打开面板或菜单时诵读暂停，关闭后继续
+• 诵读检查的误报更少
+</zh-CN>
+<hi-IN>
+• वर्श अन नाफ़ि: अपने मुसहफ़ पृष्ठ, पाठ और आयत क्रमांक। तिलावत आपके साथ चलती है, पर गलतियाँ चिह्नित नहीं करती
+• एक साथ कई तफ़सीर, आपके चुने क्रम में
+• अल्लाह के नाम, साइड मेनू से
+• कोई शीट या मेनू खुला होने पर तिलावत रुकती है और बंद होने पर फिर चलती है
+• तिलावत जाँच में कम गलत चेतावनियाँ
+</hi-IN>
+<ta-IN>
+• நாஃபிஉ வழி வர்ஷ்: அதற்கென முஸ்ஹஃப் பக்கங்கள், உரை, வசன எண்கள். ஓதல் உங்களைப் பின்தொடரும், ஆனால் பிழைகளைக் குறிக்காது
+• பல தஃப்ஸீர்கள் ஒரே நேரத்தில், நீங்கள் தேர்ந்த வரிசையில்
+• அல்லாஹ்வின் திருநாமங்கள், பக்க மெனுவில்
+• ஒரு தாள் அல்லது மெனு திறந்திருக்கும்போது ஓதல் இடைநிற்கும்; மூடியதும் தொடரும்
+• ஓதல் சரிபார்ப்பில் தவறான பிழைகள் குறைவு
+</ta-IN>
+<ml-IN>
+• നാഫിഇൽ നിന്നുള്ള വർശ്: സ്വന്തം മുസ്ഹഫ് പേജുകളും പാഠവും ആയത്ത് നമ്പറുകളും. പാരായണം നിങ്ങളെ പിന്തുടരും, പക്ഷേ തെറ്റുകൾ അടയാളപ്പെടുത്തില്ല
+• ഒന്നിലധികം തഫ്സീറുകൾ ഒരുമിച്ച്, നിങ്ങൾ തിരഞ്ഞെടുത്ത ക്രമത്തിൽ
+• അല്ലാഹുവിന്റെ നാമങ്ങൾ, സൈഡ് മെനുവിൽ
+• ഒരു ഷീറ്റോ മെനുവോ തുറന്നിരിക്കുമ്പോൾ പാരായണം നിർത്തിവെക്കും, അടച്ചാൽ തുടരും
+• പാരായണ പരിശോധനയിൽ തെറ്റായ പിഴവുകൾ കുറവ്
+</ml-IN>
+<it-IT>
+• Warsh 'an Nafi: pagine del Mushaf, testo e numerazione dei versetti propri. La recitazione ti segue senza segnare errori
+• Più tafsir insieme, nell'ordine in cui li selezioni
+• I Nomi di Allah, dal menu laterale
+• La recitazione si mette in pausa mentre è aperto un pannello o un menu e riprende alla chiusura
+• Meno falsi errori nel controllo della recitazione
+</it-IT>

@@ -13,6 +13,7 @@ RECITA DE MEMORIA, CON CORRECCIÓN
 
 LEE Y ENTIENDE
 • El Mushaf de Medina página a página, tal como está impreso, o aleya por aleya, deslizando o en desplazamiento continuo
+• También Warsh 'an Nafi: sus páginas impresas y su numeración
 • Significado y transliteración palabra por palabra, también en árabe gracias a al-Siraj
 • Traducciones en 23 idiomas y tafsir junto a cada aleya, en tu idioma
 • Colores de tajwid en las letras en el modo aleya, regla por regla
@@ -54,4 +55,4 @@ Sin anuncios, sin suscripciones, sin compras: gratis para todos, para siempre. T
 
 El modelo de recitación es joven y sigue aprendiendo: puede pasar por alto un error o marcar una palabra correcta. Cada versión mejora, y tus comentarios ayudan: tahfeez.ai.app@gmail.com
 
-Gracias a Tanzil, al Complejo del Rey Fahd, a Quran Engine, a QUL (Tarteel), a QuranEnc, a quran.com, a los recitadores y a los autores del modelo Muaalem y de cada conjunto de datos citado en la pantalla «Acerca de» de la app.
+Gracias a Tanzil, al Complejo del Rey Fahd, a Quran Engine, a QUL (Tarteel), a QuranEnc, a quran.com, a los recitadores y a los autores de Muaalem y de los datos citados en «Acerca de».

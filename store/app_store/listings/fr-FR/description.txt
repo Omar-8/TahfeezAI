@@ -13,6 +13,7 @@ RÉCITER DE MÉMOIRE, AVEC UN RETOUR
 
 LIRE ET COMPRENDRE
 • Le Mushaf de Médine page par page, tel qu'imprimé, ou verset par verset, en glissant ou en défilement continu
+• Aussi Warsh 'an Nafi : ses pages imprimées et sa numérotation
 • Sens et translittération mot à mot, en arabe aussi grâce à al-Siraj
 • Traductions en 23 langues et tafsir à côté de chaque verset, dans votre langue
 • Les couleurs du tajwid sur les lettres en mode verset, règle par règle
@@ -54,4 +55,4 @@ Sans publicité, sans abonnement, sans achat : gratuit pour tous, pour toujours.
 
 Le modèle de récitation est jeune et apprend encore : il peut manquer une erreur ou signaler un mot correct. Chaque version s'améliore, et vos retours aident : tahfeez.ai.app@gmail.com
 
-Merci à Tanzil, au Complexe du Roi Fahd, à Quran Engine, à QUL (Tarteel), à QuranEnc, à quran.com, aux récitateurs, ainsi qu'aux auteurs du modèle Muaalem et de chaque jeu de données cité dans l'écran « À propos » de l'application.
+Merci à Tanzil, au Complexe du Roi Fahd, à Quran Engine, à QUL (Tarteel), à QuranEnc, à quran.com, aux récitateurs, et aux auteurs de Muaalem et des données citées dans « À propos ».
