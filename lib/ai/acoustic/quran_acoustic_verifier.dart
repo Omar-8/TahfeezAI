@@ -66,6 +66,11 @@ enum SoundGroup {
   /// A short vowel inside a sound unit heard as reduced to nothing.
   reducedVowel,
 
+  /// The fatha of a «ي» between vowels («فَيَمِيلُونَ») heard as reduced to
+  /// nothing: the glide runs into it (the owner's 4:102, 3.2, the larger
+  /// model hearing it; 2026-12-11).
+  glideVowel,
+
   /// A sound unit's last vowel heard as reduced to nothing (said lightly,
   /// or before a short stop).
   finalVowel,
@@ -166,6 +171,8 @@ enum SoundGroup {
       case RecitationErrorType.missingVowel
           when _intoW(ts, k) || _wRunIn(ts, k):
         return fathaBeforeLip;
+      case RecitationErrorType.missingVowel when _afterGlide(ts, k):
+        return glideVowel;
       case RecitationErrorType.missingVowel:
         return t.unitFinalVowel ? finalVowel : reducedVowel;
       case RecitationErrorType.wrongVowel
@@ -266,15 +273,29 @@ enum SoundGroup {
   }
 
   /// [ts]`[k]` the vowel of a word's first «و», the word before ending in
-  /// a kasra or damma (run into a glide: «ٱللَّهِ وَ»). Not after a fatha:
-  /// «تَضْحَكُونَ وْلَا» is QuranMB's real mistake (53:60).
+  /// a kasra or damma (run into a glide: «ٱللَّهِ وَ»), or in a tanween
+  /// merged into the «و» (idghām, its long nasal glide carrying into the
+  /// vowel: «قِيَـٰمًا وَقُعُودًا», the owner's 4:103, said right, 3.6;
+  /// 2026-12-11). Not after a fatha: «تَضْحَكُونَ وْلَا» is QuranMB's real
+  /// mistake (53:60).
   static bool _wRunIn(List<PhoneticToken> ts, int k) {
     if (k < 2 || ts[k].kind != PhoneticTokenKind.vowel) return false;
     final w = ts[k - 1];
-    return w.symbol == 'و' &&
-        ts[k - 2].word != w.word &&
-        'ُِ'.contains(ts[k - 2].symbol);
+    if (w.symbol != 'و') return false;
+    // The merged «وو» both belong to the tanween's word.
+    if (_tanweenMerged(w)) return w.word != ts[k].word;
+    return ts[k - 2].word != w.word && 'ُِ'.contains(ts[k - 2].symbol);
   }
+
+  /// [ts]`[k]` the fatha of a single «ي» inside its word, a fatha before it.
+  static bool _afterGlide(List<PhoneticToken> ts, int k) =>
+      k >= 2 &&
+      ts[k].symbol == 'َ' &&
+      !ts[k].unitFinalVowel &&
+      ts[k - 1].symbol == 'ي' &&
+      !ts[k - 1].geminate &&
+      ts[k - 2].symbol == 'َ' &&
+      ts[k - 2].word == ts[k].word;
 
   /// A tanween's token merged into the next word's first letter (idghām).
   static bool _tanweenMerged(PhoneticToken t) =>
@@ -1383,12 +1404,19 @@ class QuranAcousticVerifier {
       }
       final local = frames.slice(f0, f1);
       final base = ctcLogProbability(local, window);
+      final runIn = at + 1 < window.length && _intoPlainW(expected, spans, k)
+          ? ctcLogProbability(local, [
+              ...window.sublist(0, at),
+              ShortVowel.damma.token,
+              ...window.sublist(at + 2),
+            ])
+          : null;
       // Each alternative against its own margins (its type's, plus its
       // sound group's): a mistake if any clears its error margin, else
       // uncertain if any clears its uncertain one. Reported: the one that
       // decided, or the likeliest.
       var bestLlr = double.negativeInfinity;
-      late _Alternative bestAlt;
+      var bestAlt = alternatives.first;
       _Alternative? mistake, doubt;
       var mistakeLlr = 0.0, doubtLlr = 0.0;
       for (final alt in alternatives) {
@@ -1397,7 +1425,11 @@ class QuranAcousticVerifier {
           ...alt.tokens,
           ...window.sublist(at + 1),
         ];
-        final llr = ctcLogProbability(local, seq) - base;
+        final said = ctcLogProbability(local, seq);
+        // The next word's «و» heard as this word's vowel: no alternative
+        // that explains the frames worse is a mistake.
+        if (runIn != null && runIn > said) continue;
+        final llr = said - base;
         if (llr > bestLlr) {
           bestLlr = llr;
           bestAlt = alt;
@@ -1451,6 +1483,27 @@ class QuranAcousticVerifier {
       );
     }
     return out;
+  }
+
+  /// [expected]`[k]` a word's last kasra, the sound aligned after it the
+  /// next word's single «و» («ٱللَّهِ ۗ وَكَانَ»). Said fast, the kasra goes
+  /// (or is dropped at a quick stop) and the glide is heard as one damma
+  /// («ٱللَّهُ كَانَ»): the damma is the «و», not another vowel nor a
+  /// missing one — unless a «و» is heard after it too (the owner's 4:100,
+  /// 8.5, the larger model hearing «و»; 2026-12-11).
+  static bool _intoPlainW(
+    List<PhoneticToken> expected,
+    List<FrameSpan?> spans,
+    int k,
+  ) {
+    if (expected[k].symbol != 'ِ') return false;
+    for (var j = k + 1; j < expected.length; j++) {
+      if (spans[j] == null) continue;
+      return expected[j].symbol == 'و' &&
+          expected[j].word != expected[k].word &&
+          !(j + 1 < expected.length && expected[j + 1].geminate);
+    }
+    return false;
   }
 
   static final _qalqalaEcho = phoneticClassOf('ڇ');
@@ -1950,7 +2003,11 @@ class QuranAcousticVerifier {
             RecitationErrorType.wrongLetter,
             quranPhoneticVocabulary[c],
             [c],
-            rule: c == merged ? TajweedRule.idgham : null,
+            rule: c == merged
+                ? TajweedRule.idgham
+                : c == _noon && k + 1 < ts.length
+                ? _mergedAcross(ts, k + 1)
+                : null,
           ),
       if (!followsVowel && !doubled && !qalqala)
         for (final v in ShortVowel.values)

@@ -157,6 +157,29 @@ const _sessions = <_Session>[
     note: '12-07 21:09 An-Nisa 20–23 (page 81)',
     fixed: {},
   ),
+  (tag: 'owner1209_app', note: '12-09 An-Nisa 27–37', fixed: {}),
+  (tag: 'owner1209b_app', note: '12-09 13:36 An-Nisa 38–51', fixed: {}),
+  (tag: 'owner1209c_app', note: '12-09 13:48 An-Nisa 83–86', fixed: {}),
+  (
+    tag: 'owner1211_app',
+    note: '12-11 14:17 An-Nisa 100–101',
+    fixed: {
+      '4:100:27': 'ٱللَّهِ ۗ وَكَانَ: the و heard as a damma on ٱللَّه (8.5)',
+    },
+  ),
+  (
+    tag: 'owner1211b_app',
+    note: '12-11 14:19 An-Nisa 102–103 (page 95)',
+    fixed: {
+      '4:102:36': 'فَيَمِيلُونَ: the fatha run into its ي',
+      '4:103:7': 'قِيَٰمًا وَقُعُودًا: the fatha after the merged وو',
+    },
+  ),
+  (
+    tag: 'owner1211c_app',
+    note: '12-11 14:32 An-Nisa 104–147 (not reviewed word by word)',
+    fixed: {},
+  ),
 ];
 
 String _ref(String word) {

@@ -297,6 +297,100 @@ void main() {
       });
     });
 
+    test('stopping on «بِهِۦ ۖ» as «بِهْ»: its closing long vowel may go '
+        'unsaid', () {
+      // Owner's phone, 4:83 (2026-12-09): «أَذَاعُوا۟ بِهِۦ ۖ وَلَوْ رَدُّوهُ»,
+      // stopped at the waqf sign — «بِهِۦ» was marked wrong.
+      final words = [for (var w = 7; w < 11; w++) (ayahId: 4083, wordIndex: w)];
+      final tokens = [
+        for (final t in loadTestReference().span(words).tokens)
+          if (!t.optional && !t.unitFinalVowel) t,
+      ];
+      final bihi = [
+        for (final t in tokens)
+          if (t.word.wordIndex == 8) t.symbol,
+      ];
+      expect(bihi, ['ب', 'ِ', 'ه', 'ِ', 'ۦ']);
+      final from = tokens.indexWhere((t) => t.word.wordIndex == 8);
+      final said = [
+        for (var i = 0; i < tokens.length; i++)
+          if (i < from + 3 || i >= from + 5) tokens[i].token,
+      ];
+      final f = clearFrames(said, pauseAfter: from + 3, pauseFrames: 12);
+      final tracker = LocalQuranPositionTracker(corpus, loadTestPhonemes)
+        ..start(anchor: corpus.positionOf(words.first)!, trustAnchor: true);
+      final heard = <QuranMatchEvent>[
+        for (var i = 0; i < f.frames; i += 4)
+          ...tracker.onFrames(
+            TimedAcousticFrames(i, f.slice(i, math.min(f.frames, i + 4) - 1)),
+          ),
+        ...tracker.flush(),
+      ].whereType<WordHeard>().toList();
+      for (final w in words) {
+        expect(heard.where((h) => h.ref == w).map((h) => h.similarity), [
+          greaterThanOrEqualTo(0.75),
+        ], reason: '$w');
+      }
+    });
+
+    test('a «و» run into the word before: not a wrong word, unless after '
+        'a pause', () {
+      // Owner's phone, 4:100 (2026-12-11): «عَلَى ٱللَّهِ ۗ وَكَانَ ٱللَّهُ» said
+      // fast, «و» heard as «ٱللَّه»'s vowel — «وَكَانَ» fitted at 0.90.
+      final words = [
+        for (var w = 25; w < 31; w++) (ayahId: 4100, wordIndex: w),
+      ];
+      final tokens = [
+        for (final t in loadTestReference().span(words).tokens)
+          if (!t.optional && !t.unitFinalVowel) t,
+      ];
+      final wa = tokens.indexWhere((t) => t.word.wordIndex == 27);
+      expect(tokens[wa].symbol, 'و');
+      final classes = quranPhoneticVocabulary.length;
+      double similarity({required int silence}) {
+        final rows = <List<double>>[];
+        void frame(int top, [int? weak]) => rows.add([
+          for (var k = 0; k < classes; k++)
+            k == top ? -0.01 : (k == weak ? -9 : -20),
+        ]);
+        frame(ctcBlank);
+        for (var i = 0; i < tokens.length; i++) {
+          final t = tokens[i].token;
+          if (i == wa) {
+            for (var s = 0; s < silence; s++) {
+              frame(ctcBlank);
+            }
+          }
+          for (var n = 0; n < 2; n++) {
+            i == wa ? frame(phoneticClassOf('ُ'), t) : frame(t);
+          }
+          if (i != wa) frame(ctcBlank);
+        }
+        final f = AcousticFrames(
+          frames: rows.length,
+          classes: classes,
+          logProbs: Float32List.fromList([for (final r in rows) ...r]),
+          frameDuration: const Duration(milliseconds: 40),
+        );
+        final tracker = LocalQuranPositionTracker(corpus, loadTestPhonemes)
+          ..start(anchor: corpus.positionOf(words.first)!, trustAnchor: true);
+        final out = <QuranMatchEvent>[
+          for (var i = 0; i < f.frames; i += 4)
+            ...tracker.onFrames(
+              TimedAcousticFrames(i, f.slice(i, math.min(f.frames, i + 4) - 1)),
+            ),
+          ...tracker.flush(),
+        ];
+        return out
+            .whereType<WordHeard>()
+            .lastWhere((h) => h.ref == (ayahId: 4100, wordIndex: 27))
+            .similarity;
+      }
+
+      expect(similarity(silence: 0), greaterThanOrEqualTo(0.75));
+      expect(similarity(silence: 10), lessThan(0.75));
+    });
+
     test('a word that begins as the last one ended is followed', () {
       // «إِلَّا ٱلَّذِينَ» (103:3) said joined: «ءِللَ للَذِۦنَ». The held end
       // of «إِلَّا» must not swallow the start of «ٱلَّذِينَ».

@@ -1,0 +1,100 @@
+<en-US>
+• Fewer false mistakes when you recite: words joined quickly, vowels before a «و», and stops on words like «بِهِ»
+• With tajweed checks off, a tajweed slip is no longer marked as a wrong letter
+</en-US>
+<ar>
+• أخطاء خاطئة أقل عند التلاوة: في وصل الكلمات بسرعة، والحركات قبل الواو، والوقف على كلمات مثل «بِهِ»
+• عند إيقاف تصحيح التجويد، لم يعد خطأ التجويد يظهر كحرف خاطئ
+</ar>
+<bn-BD>
+• তিলাওয়াতে ভুল সতর্কতা আরও কম: দ্রুত মিলিয়ে পড়া শব্দ, «و»-এর আগের হরকত এবং «بِهِ»-এর মতো শব্দে থামা
+• তাজবিদ যাচাই বন্ধ থাকলে তাজবিদের ত্রুটি আর ভুল হরফ হিসেবে দেখানো হয় না
+</bn-BD>
+<da-DK>
+• Færre falske fejl, når du reciterer: ord læst hurtigt sammen, vokaler før «و» og stop på ord som «بِهِ»
+• Når tajweed-tjek er slået fra, markeres en tajweed-fejl ikke længere som et forkert bogstav
+</da-DK>
+<de-DE>
+• Weniger falsche Fehler beim Rezitieren: schnell verbundene Wörter, Vokale vor «و» und Stopps auf Wörtern wie «بِهِ»
+• Bei ausgeschalteter Tajweed-Prüfung wird ein Tajweed-Fehler nicht mehr als falscher Buchstabe markiert
+</de-DE>
+<el-GR>
+• Λιγότερα ψευδή λάθη στην απαγγελία: λέξεις που ενώνονται γρήγορα, φωνήεντα πριν από «و» και στάσεις σε λέξεις όπως «بِهِ»
+• Με κλειστό τον έλεγχο τατζουίντ, ένα λάθος τατζουίντ δεν σημειώνεται πια ως λάθος γράμμα
+</el-GR>
+<es-ES>
+• Menos errores falsos al recitar: palabras unidas con rapidez, vocales antes de «و» y pausas en palabras como «بِهِ»
+• Con la revisión de tajwid desactivada, un fallo de tajwid ya no se marca como letra incorrecta
+</es-ES>
+<fa>
+• خطاهای نادرست کمتر هنگام تلاوت: وصل سریع کلمات، حرکت‌های پیش از «و» و وقف بر کلماتی مانند «بِهِ»
+• با خاموش بودن بررسی تجوید، خطای تجویدی دیگر به‌عنوان حرف اشتباه نشان داده نمی‌شود
+</fa>
+<fr-FR>
+• Moins de fausses erreurs pendant la récitation : mots enchaînés rapidement, voyelles avant « و » et arrêts sur des mots comme « بِهِ »
+• Quand la vérification du tajwid est désactivée, une faute de tajwid n'est plus signalée comme une mauvaise lettre
+</fr-FR>
+<id>
+• Lebih sedikit kesalahan palsu saat tilawah: kata yang disambung cepat, harakat sebelum «و», dan waqaf pada kata seperti «بِهِ»
+• Saat pemeriksaan tajwid dimatikan, kesalahan tajwid tidak lagi ditandai sebagai huruf yang salah
+</id>
+<ja-JP>
+• 読誦中の誤検出をさらに削減：素早くつなげた単語、「و」の前の母音、「بِهِ」のような語での停止
+• タジウィードのチェックがオフのとき、タジウィードの誤りを文字の間違いとして表示しなくなりました
+</ja-JP>
+<kk>
+• Қираатта жалған қателер азайды: тез жалғанған сөздер, «و» алдындағы дауысты дыбыстар және «بِهِ» сияқты сөздерде тоқтау
+• Тәжуид тексеруі өшірулі болса, тәжуид қатесі енді қате әріп ретінде белгіленбейді
+</kk>
+<ko-KR>
+• 낭송 중 잘못된 오류 감소: 빠르게 이어 읽은 단어, «و» 앞의 모음, «بِهِ» 같은 단어에서의 멈춤
+• 타즈위드 확인을 끄면 타즈위드 실수가 더 이상 잘못된 글자로 표시되지 않습니다
+</ko-KR>
+<ms>
+• Kurang kesilapan palsu semasa membaca: perkataan yang disambung pantas, baris sebelum «و», dan waqaf pada perkataan seperti «بِهِ»
+• Apabila semakan tajwid dimatikan, kesilapan tajwid tidak lagi ditanda sebagai huruf yang salah
+</ms>
+<nl-NL>
+• Minder onterechte fouten bij het reciteren: snel verbonden woorden, klinkers vóór «و» en stops op woorden als «بِهِ»
+• Met de tajweed-controle uit wordt een tajweed-fout niet meer als verkeerde letter gemarkeerd
+</nl-NL>
+<pt-BR>
+• Menos erros falsos ao recitar: palavras ligadas rapidamente, vogais antes de «و» e paradas em palavras como «بِهِ»
+• Com a verificação de tajwid desligada, um erro de tajwid não é mais marcado como letra errada
+</pt-BR>
+<ru-RU>
+• Меньше ложных ошибок при чтении: быстро соединённые слова, гласные перед «و» и остановки на словах вроде «بِهِ»
+• При выключенной проверке таджвида ошибка таджвида больше не отмечается как неверная буква
+</ru-RU>
+<sw>
+• Makosa machache ya uongo unaposoma: maneno yaliyounganishwa haraka, irabu kabla ya «و», na kusimama kwenye maneno kama «بِهِ»
+• Ukaguzi wa tajwidi ukiwa umezimwa, kosa la tajwidi halionyeshwi tena kama herufi isiyo sahihi
+</sw>
+<tr-TR>
+• Okurken daha az yanlış hata: hızlı birleştirilen kelimeler, «و» öncesi harekeler ve «بِهِ» gibi kelimelerde durma
+• Tecvid kontrolü kapalıyken tecvid hatası artık yanlış harf olarak işaretlenmiyor
+</tr-TR>
+<ur>
+• تلاوت میں غلط نشاندہی اور کم: تیزی سے ملائے گئے الفاظ، «و» سے پہلے کی حرکات، اور «بِهِ» جیسے الفاظ پر وقف
+• تجوید کی جانچ بند ہو تو تجوید کی غلطی اب غلط حرف کے طور پر نشان زد نہیں ہوتی
+</ur>
+<zh-CN>
+• 诵读误报更少：快速连读的单词、「و」前的元音，以及在「بِهِ」等词上的停顿
+• 关闭泰吉威德检查后，泰吉威德失误不再标为字母错误
+</zh-CN>
+<hi-IN>
+• तिलावत में ग़लत चेतावनियाँ और कम: तेज़ी से मिलाए गए शब्द, «و» से पहले की हरकतें और «بِهِ» जैसे शब्दों पर रुकना
+• तजवीद जाँच बंद होने पर तजवीद की चूक अब ग़लत अक्षर के रूप में चिह्नित नहीं होती
+</hi-IN>
+<ta-IN>
+• ஓதும்போது தவறான பிழைகள் குறைவு: வேகமாக இணைத்து ஓதும் சொற்கள், «و» க்கு முந்தைய உயிரொலிகள், «بِهِ» போன்ற சொற்களில் நிறுத்தம்
+• தஜ்வீத் சரிபார்ப்பு அணைக்கப்பட்டிருந்தால், தஜ்வீத் பிழை இனி தவறான எழுத்தாகக் குறிக்கப்படாது
+</ta-IN>
+<ml-IN>
+• പാരായണത്തിൽ തെറ്റായ പിഴവുകൾ കുറവ്: വേഗത്തിൽ ചേർത്തോതുന്ന വാക്കുകൾ, «و» ന് മുമ്പുള്ള സ്വരങ്ങൾ, «بِهِ» പോലുള്ള വാക്കുകളിലെ നിർത്തൽ
+• തജ്‌വീദ് പരിശോധന ഓഫാണെങ്കിൽ തജ്‌വീദ് പിഴവ് ഇനി തെറ്റായ അക്ഷരമായി അടയാളപ്പെടുത്തില്ല
+</ml-IN>
+<it-IT>
+• Meno falsi errori durante la recitazione: parole unite velocemente, vocali prima di «و» e pause su parole come «بِهِ»
+• Con il controllo del tajwid disattivato, un errore di tajwid non viene più segnato come lettera sbagliata
+</it-IT>

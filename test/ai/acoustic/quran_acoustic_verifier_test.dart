@@ -330,6 +330,63 @@ void main() {
     );
   });
 
+  group('the owner\'s 4:100–4:103, said right (2026-12-11)', () {
+    final damma = phoneticClassOf('ُ'), w = phoneticClassOf('و');
+    List<PhonemeVerdict> check(
+      List<PhoneticToken> ts,
+      List<int> heard, {
+      bool tajweed = true,
+    }) =>
+        QuranAcousticVerifier(thresholds: AcousticThresholds(tajweed: tajweed))
+            .verify(clearFrames(heard), ts, openStart: true, openEnd: true);
+    bool flagged(List<PhonemeVerdict> vs, int word) =>
+        vs.any((v) => v.type.isError && v.token.word.wordIndex == word);
+
+    test('«ٱللَّهِ ۗ وَكَانَ» said fast: the «و» heard as one damma is not '
+        'another vowel on «ٱللَّهِ»', () {
+      final ts = reference.words(4100, 25, 28);
+      final wa = ts.indexWhere((t) => t.word.wordIndex == 27);
+      expect((ts[wa - 1].symbol, ts[wa].symbol), ('ِ', 'و'));
+      final all = [for (final t in ts) t.token];
+      final runIn = [...all.take(wa - 1), damma, ...all.skip(wa + 1)];
+      expect(flagged(check(ts, runIn), 26), isFalse);
+      // «ٱللَّهُ وَكَانَ», its «و» said: still a mistake.
+      final wrong = [...all.take(wa - 1), damma, w, ...all.skip(wa + 1)];
+      expect(flagged(check(ts, wrong), 26), isTrue);
+    });
+
+    test(
+      '«عَذَابًا مُّهِينًا» with a clear «ن»: an idghām mistake, not a wrong '
+      'letter — not marked with tajweed off',
+      () {
+        final ts = reference.words(4102, 60, 61);
+        final m = ts.indexWhere((t) => t.word.wordIndex == 61);
+        expect(ts[m + 1].geminate, isTrue);
+        final heard = [for (final t in ts) t.token];
+        heard[m] = phoneticClassOf('ن');
+        final on = check(ts, heard).where((v) => v.type.isError).toList();
+        expect(on, isNotEmpty);
+        expect(on.every((v) => v.rule == TajweedRule.idghamMim), isTrue);
+        expect(flagged(check(ts, heard, tajweed: false), 61), isFalse);
+      },
+    );
+
+    test('«قِيَـٰمًا وَقُعُودًا»: «وَ»\'s fatha after the merged tanween; '
+        '«فَيَمِيلُونَ»: the glide\'s', () {
+      SoundGroup? missing(List<PhoneticToken> ts, int k) =>
+          SoundGroup.of(ts, k, RecitationErrorType.missingVowel, null);
+      final a = reference.ayah(4103);
+      final wa = a.indexWhere((t) => t.word.wordIndex == 6);
+      expect(a[wa].symbol, 'َ');
+      expect(missing(a, wa), SoundGroup.fathaBeforeLip);
+      final b = reference.ayah(4102);
+      final fa = b.indexWhere((t) => t.word.wordIndex == 35);
+      expect(b[fa + 2].symbol, 'ي');
+      expect(missing(b, fa + 3), SoundGroup.glideVowel);
+      expect(missing(b, fa + 1), SoundGroup.reducedVowel);
+    });
+  });
+
   test('a fatha beside a heavy letter heard as a damma: its own group '
       '(owner, 2026-12-05)', () {
     SoundGroup? heard(List<PhoneticToken> ts, int k) => SoundGroup.of(

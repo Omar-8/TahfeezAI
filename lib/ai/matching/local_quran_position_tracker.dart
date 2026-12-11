@@ -1551,6 +1551,11 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
           _joinedOnFromBasmala(w.words.first, from + w.start)) {
         similarity = 0.75;
       }
+      if (similarity < 0.75 &&
+          w.cost < _joinedWCost &&
+          _joinedOnByW(fit.tokens, w.words.first, from + w.start)) {
+        similarity = 0.75;
+      }
       _log(
         'placed ${w.words.map(_fmt).join(' ')} at '
         '${from + w.start}..${from + w.end} "${w.heard}" '
@@ -1586,8 +1591,29 @@ class LocalQuranPositionTracker implements RecitationPositionMatcher {
   /// said right; worse is still a wrong word.
   static const _joinedHamdCost = 1.5;
 
+  /// A word beginning with «و» read on from the word before («ٱللَّهِ
+  /// وَكَانَ»): its glide is heard as that word's vowel, and the word, short
+  /// of it, fitted at 0.90 in the owner's 4:100, said right, marked wrong
+  /// (2026-12-11). Up to this cost it is left to the pronunciation check.
+  static const _joinedWCost = 1.5;
+
   /// The gap (frames, 40 ms) between two words read on as one.
   static const _joinedGap = 4;
+
+  /// [p] begins with «و», begun at stream frame [start] right after the
+  /// word before it — read on, no pause.
+  bool _joinedOnByW(List<PhoneticToken> tokens, int p, int start) {
+    final last = _lastPlacedWord;
+    if (last == null ||
+        last.position != p - 1 ||
+        start - last.end > _joinedGap) {
+      return false;
+    }
+    for (final t in tokens) {
+      if (_positionOf(t) == p) return t.symbol == 'و';
+    }
+    return false;
+  }
 
   /// [p] is 1:2:1 («ٱلْحَمْدُ»), begun at stream frame [start] right after
   /// the basmala's last word (1:1:4) was placed — read on, no pause.

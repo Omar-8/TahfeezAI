@@ -660,6 +660,22 @@ void main() {
     expect(strict.ghunnahHold, closeTo(1.02, 1e-9));
   });
 
+  test('the app judges a swallowed glide fatha more leniently than another '
+      'vowel, an idghām only with tajweed on', () {
+    const sounds = AcousticVerificationController.learnerSounds;
+    // «فَيَمِيلُونَ», said right, heard without its fatha at 3.2–3.3 (owner,
+    // 4:102, 2026-12-11): the missing-vowel threshold is 3.
+    expect(
+      sounds[SoundGroup.glideVowel]!.error,
+      greaterThan(sounds[SoundGroup.reducedVowel]!.error),
+    );
+    expect(
+      const AcousticThresholds(tajweed: false).judges(TajweedRule.idghamMim),
+      isFalse,
+    );
+    expect(const AcousticThresholds().judges(TajweedRule.idghamMim), isTrue);
+  });
+
   test('a saved vibrate switch becomes the vibrate alert', () {
     expect(HifzSettings.fromJson({'vibrate': false}).alert, MistakeAlert.off);
     expect(

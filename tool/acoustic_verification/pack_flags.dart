@@ -23,6 +23,7 @@ const _margins = {
   'shadda': SoundMargins(uncertain: 2),
   'relativeLam': SoundMargins(error: 4, uncertain: 2),
   'reducedVowel': SoundMargins(error: 0, uncertain: 2),
+  'glideVowel': SoundMargins(error: 1, uncertain: 2),
   'finalVowel': SoundMargins(error: 1, uncertain: 2),
   'qalqala': SoundMargins(error: 2, uncertain: 4),
   'nasal': SoundMargins(uncertain: 2),
