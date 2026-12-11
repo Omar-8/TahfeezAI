@@ -177,8 +177,13 @@ const _sessions = <_Session>[
   ),
   (
     tag: 'owner1211c_app',
-    note: '12-11 14:32 An-Nisa 104–147 (not reviewed word by word)',
-    fixed: {},
+    note: '12-11 14:32 An-Nisa 104–147 (the phone\'s marks reviewed)',
+    fixed: {
+      '4:119:20': 'خُسْرَانًا: a vowel heard on the س before ر',
+      '4:128:15': 'صُلْحًا ۚ: a quick stop, marked as a missing idghām',
+      '4:131:1': 'وَلِلَّهِ after a stop: the وَ heard as one damma (8.5)',
+      '4:135:29': 'تَلْوُۥٓا۟: the و run into its damma, heard as ن (7.4)',
+    },
   ),
 ];
 

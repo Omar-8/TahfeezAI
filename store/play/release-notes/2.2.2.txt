@@ -1,0 +1,75 @@
+<en-US>
+• Fewer false mistakes when you recite: a «وَ» at the start of an ayah, a quick stop on a word, and a sākin letter before a heavy one
+</en-US>
+<ar>
+• أخطاء خاطئة أقل عند التلاوة: في «وَ» أول الآية، والوقف السريع على كلمة، والحرف الساكن قبل حرف مفخم
+</ar>
+<bn-BD>
+• তিলাওয়াতে ভুল সতর্কতা আরও কম: আয়াতের শুরুর «وَ», কোনো শব্দে দ্রুত থামা এবং ভারী হরফের আগের সাকিন হরফ
+</bn-BD>
+<da-DK>
+• Færre falske fejl, når du reciterer: «وَ» i starten af et vers, et hurtigt stop på et ord og et sākin-bogstav før et tungt bogstav
+</da-DK>
+<de-DE>
+• Weniger falsche Fehler beim Rezitieren: «وَ» am Versanfang, ein kurzer Stopp auf einem Wort und ein Sākin-Buchstabe vor einem schweren Buchstaben
+</de-DE>
+<el-GR>
+• Λιγότερα ψευδή λάθη στην απαγγελία: «وَ» στην αρχή εδαφίου, σύντομη στάση σε λέξη και γράμμα σακίν πριν από βαρύ γράμμα
+</el-GR>
+<es-ES>
+• Menos errores falsos al recitar: «وَ» al inicio de una aleya, una pausa rápida en una palabra y una letra sākin antes de una letra enfática
+</es-ES>
+<fa>
+• خطاهای نادرست کمتر هنگام تلاوت: «وَ» در آغاز آیه، وقف کوتاه بر یک کلمه و حرف ساکن پیش از حرف مفخّم
+</fa>
+<fr-FR>
+• Moins de fausses erreurs pendant la récitation : « وَ » en début de verset, un arrêt rapide sur un mot et une lettre sākin avant une lettre emphatique
+</fr-FR>
+<id>
+• Lebih sedikit kesalahan palsu saat tilawah: «وَ» di awal ayat, waqaf singkat pada kata, dan huruf sukun sebelum huruf tebal
+</id>
+<ja-JP>
+• 読誦中の誤検出をさらに削減：節の冒頭の「وَ」、語での短い停止、重い文字の前のスクーン文字
+</ja-JP>
+<kk>
+• Қираатта жалған қателер азайды: аяттың басындағы «وَ», сөзде қысқа тоқтау және жуан әріп алдындағы сәкін әріп
+</kk>
+<ko-KR>
+• 낭송 중 잘못된 오류 감소: 구절 시작의 «وَ», 단어에서의 짧은 멈춤, 무거운 글자 앞의 수쿤 글자
+</ko-KR>
+<ms>
+• Kurang kesilapan palsu semasa membaca: «وَ» di awal ayat, waqaf pantas pada perkataan, dan huruf sukun sebelum huruf tebal
+</ms>
+<nl-NL>
+• Minder onterechte fouten bij het reciteren: «وَ» aan het begin van een vers, een korte stop op een woord en een sākin-letter vóór een zware letter
+</nl-NL>
+<pt-BR>
+• Menos erros falsos ao recitar: «وَ» no início de um versículo, uma parada rápida em uma palavra e uma letra sākin antes de uma letra enfática
+</pt-BR>
+<ru-RU>
+• Меньше ложных ошибок при чтении: «وَ» в начале аята, короткая остановка на слове и буква с сукуном перед твёрдой буквой
+</ru-RU>
+<sw>
+• Makosa machache ya uongo unaposoma: «وَ» mwanzoni mwa aya, kusimama haraka kwenye neno, na herufi yenye sukuni kabla ya herufi nzito
+</sw>
+<tr-TR>
+• Okurken daha az yanlış hata: ayet başındaki «وَ», bir kelimede kısa durma ve kalın harften önceki sakin harf
+</tr-TR>
+<ur>
+• تلاوت میں غلط نشاندہی اور کم: آیت کے شروع کا «وَ»، کسی لفظ پر مختصر وقف، اور پُر حرف سے پہلے ساکن حرف
+</ur>
+<zh-CN>
+• 诵读误报更少：经文开头的「وَ」、在词上的短暂停顿，以及重音字母前的静符字母
+</zh-CN>
+<hi-IN>
+• तिलावत में ग़लत चेतावनियाँ और कम: आयत की शुरुआत का «وَ», किसी शब्द पर छोटा ठहराव और भारी अक्षर से पहले साकिन अक्षर
+</hi-IN>
+<ta-IN>
+• ஓதும்போது தவறான பிழைகள் குறைவு: வசனத் தொடக்கத்தில் «وَ», ஒரு சொல்லில் சிறு நிறுத்தம், கனமான எழுத்துக்கு முன் சாகின் எழுத்து
+</ta-IN>
+<ml-IN>
+• പാരായണത്തിൽ തെറ്റായ പിഴവുകൾ കുറവ്: ആയത്തിന്റെ തുടക്കത്തിലെ «وَ», ഒരു വാക്കിലെ ചെറിയ നിർത്തൽ, കനമുള്ള അക്ഷരത്തിന് മുമ്പുള്ള സാകിൻ അക്ഷരം
+</ml-IN>
+<it-IT>
+• Meno falsi errori durante la recitazione: «وَ» all'inizio di un versetto, una breve pausa su una parola e una lettera sākin prima di una lettera enfatica
+</it-IT>

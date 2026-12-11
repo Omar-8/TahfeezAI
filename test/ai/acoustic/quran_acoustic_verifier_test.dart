@@ -387,6 +387,128 @@ void main() {
     });
   });
 
+  group('the owner\'s 4:104–4:147, said right (2026-12-11)', () {
+    final damma = phoneticClassOf('ُ'), kasra = phoneticClassOf('ِ');
+    List<PhonemeVerdict> check(
+      PhoneticSpan span,
+      AcousticFrames heard, {
+      bool openStart = true,
+    }) => const QuranAcousticVerifier().verify(
+      heard,
+      span.tokens,
+      pauses: span.pauses,
+      openStart: openStart,
+      openEnd: true,
+    );
+    PhoneticSpan words(int ayahId, int first, int last) => reference.span([
+      for (var w = first; w <= last; w++) (ayahId: ayahId, wordIndex: w),
+    ]);
+    List<int> tokens(PhoneticSpan span) => [
+      for (final t in span.tokens) t.token,
+    ];
+    bool flagged(List<PhonemeVerdict> vs, int word) =>
+        vs.any((v) => v.type.isError && v.token.word.wordIndex == word);
+
+    test('4:119 «وَلَأُضِلَّنَّهُمْ وَ»: the next word\'s vowel on its «م»; '
+        '«خُسْرَانًا»: a vowel on «س» before «ر»', () {
+      final ts = reference.ayah(4119);
+      SoundGroup? sukun(int k, int heard) =>
+          SoundGroup.of(ts, k, RecitationErrorType.sukunError, heard);
+      final m = ts.lastIndexWhere((t) => t.word.wordIndex == 0);
+      expect(
+        (ts[m].symbol, ts[m + 1].symbol, ts[m + 2].symbol),
+        ('م', 'و', 'َ'),
+      );
+      expect(sukun(m, ts[m + 2].token), SoundGroup.sukunIntoWeak);
+      // Another vowel than the next word's: a mistake as before.
+      expect(sukun(m, kasra), isNull);
+      final s = ts.indexWhere((t) => t.word.wordIndex == 19 && t.symbol == 'س');
+      expect(ts[s + 1].symbol, 'ر');
+      expect(sukun(s, damma), SoundGroup.sukunBeforeHeavy);
+    });
+
+    test(
+      '4:128 «صُلْحًا ۚ وَٱلصُّلْحُ»: a quick stop, its «ا» heard, is not an '
+      'idghām left out',
+      () {
+        final span = words(4128, 13, 15);
+        final form = span.pauses.values
+            .expand((p) => p.splits.entries)
+            .singleWhere((e) => e.key == 14)
+            .value;
+        final stop = form.lastIndexWhere((t) => t.word.wordIndex == 14) + 1;
+        final unit = form.first.unit;
+        final heard = [
+          for (final t in span.tokens)
+            if (t.unit < unit) t.token,
+        ];
+        final at = heard.length + stop;
+        heard
+          ..addAll([for (final t in form) t.token])
+          ..addAll([
+            for (final t in span.tokens)
+              if (t.unit > unit) t.token,
+          ]);
+        final vs = check(
+          span,
+          clearFrames(heard, pauseAfter: at, pauseFrames: 2),
+        );
+        expect(flagged(vs, 14) || flagged(vs, 15), isFalse);
+        // Judged as stopped on (its «ا»), only with the silence after it.
+        bool stopped(List<PhonemeVerdict> vs) => vs.any(
+          (v) => v.token.word.wordIndex == 14 && v.token.symbol == 'ا',
+        );
+        expect(stopped(vs), isTrue);
+        expect(stopped(check(span, clearFrames(heard))), isFalse);
+        // «صُلْحَنْ وَٱلصُّلْحُ», the «ن» said: the idghām is still missing.
+        final w = span.tokens.indexWhere((t) => t.geminate && t.symbol == 'و');
+        final plain = tokens(span)..[w - 1] = phoneticClassOf('ن');
+        final on = check(span, clearFrames(plain));
+        expect(flagged(on, 14) || flagged(on, 15), isTrue);
+      },
+    );
+
+    test('4:131 «وَلِلَّهِ» after a stop: its «وَ» heard as one damma is not a '
+        'wrong vowel', () {
+      final span = words(4131, 0, 2);
+      final all = tokens(span);
+      expect((span.tokens[0].symbol, span.tokens[1].symbol), ('و', 'َ'));
+      final runIn = [damma, ...all.skip(2)];
+      // Judged as joined to 4:130 (its «و» merged there); and without that
+      // form, as a «وَ» after a stop inside an ayah.
+      for (final s in [span, PhoneticSpan(span.tokens, const {})]) {
+        for (final openStart in [false, true]) {
+          bool bad(List<int> heard) =>
+              flagged(check(s, clearFrames(heard), openStart: openStart), 0);
+          expect(bad(runIn), isFalse);
+          // «وُلِلَّهِ», its «و» said, and «وِلِلَّهِ»: still mistakes.
+          expect(bad([all.first, damma, ...all.skip(2)]), isTrue);
+          expect(bad([all.first, kasra, ...all.skip(2)]), isTrue);
+        }
+      }
+    });
+
+    test('4:135 «تَلْوُۥٓا۟»: its «و» run into its own damma is not another '
+        'letter', () {
+      final span = words(4135, 27, 29);
+      final ts = span.tokens;
+      final w = ts.indexWhere((t) => t.word.wordIndex == 28 && t.symbol == 'و');
+      expect('ُۥ'.contains(ts[w + 1].symbol), isTrue);
+      final noon = phoneticClassOf('ن');
+      // The «و» not heard, a trace of «ن» in its place (as on the phone).
+      final faint = clearFrames(tokens(span));
+      for (var f = 1 + w * 3; f < 3 + w * 3; f++) {
+        faint.logProbs[f * faint.classes + ts[w].token] = -16;
+        faint.logProbs[f * faint.classes + noon] = -8;
+        faint.logProbs[f * faint.classes + ctcBlank] = 0;
+      }
+      expect(flagged(check(span, faint), 28), isFalse);
+      // A clear «ن»: still a wrong letter.
+      final wrong = tokens(span)..[w] = noon;
+      expect(flagged(check(span, clearFrames(wrong)), 28), isTrue);
+    });
+  });
+
   test('a fatha beside a heavy letter heard as a damma: its own group '
       '(owner, 2026-12-05)', () {
     SoundGroup? heard(List<PhoneticToken> ts, int k) => SoundGroup.of(

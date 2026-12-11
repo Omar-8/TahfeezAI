@@ -71,6 +71,16 @@ enum SoundGroup {
   /// model hearing it; 2026-12-11).
   glideVowel,
 
+  /// A word's last sākin letter heard with the vowel of the next word's weak
+  /// first letter (و ي ء ه ع: «لَأُضِلَّنَّهُمْ وَ», «كَانَتْ عَلَى»): that
+  /// vowel reaches back over it (the owner's 4:119 and 4:103, said right,
+  /// 4.1 and 3.2; 2026-12-11).
+  sukunIntoWeak,
+
+  /// A sākin letter heard with a vowel before a heavy one in its word
+  /// («خُسْرَانًا», the owner's 4:119, said right, 3.4; 2026-12-11).
+  sukunBeforeHeavy,
+
   /// A sound unit's last vowel heard as reduced to nothing (said lightly,
   /// or before a short stop).
   finalVowel,
@@ -149,7 +159,8 @@ enum SoundGroup {
   stopInFlow;
 
   /// Which group an alternative pronunciation of [ts]`[k]` belongs to, if
-  /// any: [type] the mistake it would be, [heard] its token (a letter).
+  /// any: [type] the mistake it would be, [heard] its token (a letter, or
+  /// the vowel heard on a sākin one).
   static SoundGroup? of(
     List<PhoneticToken> ts,
     int k,
@@ -171,6 +182,8 @@ enum SoundGroup {
       case RecitationErrorType.missingVowel
           when _intoW(ts, k) || _wRunIn(ts, k):
         return fathaBeforeLip;
+      case RecitationErrorType.sukunError:
+        return _sukunGroup(ts, k, heard);
       case RecitationErrorType.missingVowel when _afterGlide(ts, k):
         return glideVowel;
       case RecitationErrorType.missingVowel:
@@ -296,6 +309,22 @@ enum SoundGroup {
       !ts[k - 1].geminate &&
       ts[k - 2].symbol == 'َ' &&
       ts[k - 2].word == ts[k].word;
+
+  /// [ts]`[k]` a sākin letter, heard with the vowel [heard].
+  static SoundGroup? _sukunGroup(List<PhoneticToken> ts, int k, int? heard) {
+    for (var j = k + 1; j < ts.length; j++) {
+      if (ts[j].kind == PhoneticTokenKind.marker) continue;
+      if (ts[j].word == ts[k].word) {
+        return _heavy.contains(ts[j].symbol) ? sukunBeforeHeavy : null;
+      }
+      return 'ويءهع'.contains(ts[j].symbol) &&
+              j + 1 < ts.length &&
+              ts[j + 1].token == heard
+          ? sukunIntoWeak
+          : null;
+    }
+    return null;
+  }
 
   /// A tanween's token merged into the next word's first letter (idghām).
   static bool _tanweenMerged(PhoneticToken t) =>
@@ -852,6 +881,12 @@ class QuranAcousticVerifier {
           first.containsKey(u) &&
           _pauseWithin(frames, first[u]!, last[u]!)) {
         options.addAll(forms.splits.values);
+      } else if (forms != null && first.containsKey(u)) {
+        // …or a quick stop on a tanween, its long «ا» heard.
+        options.addAll([
+          for (final MapEntry(key: word, value: form) in forms.splits.entries)
+            if (_quickAlifStop(frames, expected, spans, u, word, form)) form,
+        ]);
       }
       List<PhoneticToken>? candidate;
       if (options.isNotEmpty && !first.containsKey(u)) {
@@ -958,6 +993,10 @@ class QuranAcousticVerifier {
       spans,
       beat,
       stoppedUnits: stopAfter,
+      openingWaJoined:
+          expected.first.symbol == 'و' &&
+          chosen.first.symbol == 'َ' &&
+          chosen.first.word == expected.first.word,
     );
     // A different vowel said just before a pause is still a mistake.
     for (final MapEntry(key: u, value: (vowel, lastWord, ayahEnd))
@@ -1213,6 +1252,51 @@ class QuranAcousticVerifier {
   /// shorter gaps inside a joined unit are too often just the audio).
   static const stopInsideFrames = 8;
 
+  /// Whether [word] of unit [u], its tanween merged into the next word in
+  /// flow, was said with the long «ا» of a stop and a silence
+  /// ([shortStopBlankFrames]) after it: «صُلْحًا ۚ وَٱلصُّلْحُ», the owner's
+  /// 4:128, stopped for 160 ms and marked as an idghām not made
+  /// (2026-12-11).
+  bool _quickAlifStop(
+    AcousticFrames frames,
+    List<PhoneticToken> expected,
+    List<FrameSpan?> spans,
+    int u,
+    int word,
+    List<PhoneticToken> form,
+  ) {
+    final alif = form.lastIndexWhere((x) => x.word.wordIndex == word);
+    if (alif < 0 || form[alif].symbol != 'ا') return false;
+    int? from, to;
+    for (var k = 0; k < expected.length; k++) {
+      final x = expected[k], at = spans[k];
+      if (at == null || x.unit != u) continue;
+      if (x.word.wordIndex == word && x.kind == PhoneticTokenKind.vowel) {
+        from = at.start;
+      } else if (x.word.wordIndex > word && x.kind == PhoneticTokenKind.vowel) {
+        to = at.start;
+        break;
+      }
+    }
+    if (from == null || to == null) return false;
+    var heard = 0, blank = 0;
+    for (var f = from; f < to; f++) {
+      var best = ctcBlank;
+      for (var c = 1; c < frames.classes; c++) {
+        if (frames.at(f, c) > frames.at(f, best)) best = c;
+      }
+      if (best == form[alif].token) {
+        heard++;
+        blank = 0;
+      } else if (best != ctcBlank) {
+        blank = 0;
+      } else if (++blank >= shortStopBlankFrames && heard >= 2) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Whether frames [from]..[to] hold a stop: a run of at least
   /// [stopInsideFrames] (and [AcousticThresholds.pauseFrames]) frames where
   /// nothing but the blank is likely.
@@ -1261,12 +1345,15 @@ class QuranAcousticVerifier {
   }
 
   /// [stoppedUnits]: the sound units a pause was heard after.
+  /// [openingWaJoined]: the first «وَ» here judged as joined to the ayah
+  /// before, its «و» merged into that ayah's tanween — only its fatha left.
   List<PhonemeVerdict> _verifyAligned(
     AcousticFrames frames,
     List<PhoneticToken> expected,
     List<FrameSpan?> spans,
     BeatMeter? meter, {
     Set<int> stoppedUnits = const {},
+    bool openingWaJoined = false,
   }) {
     final labels = [for (final t in expected) t.token];
     final out = <PhonemeVerdict>[];
@@ -1404,13 +1491,26 @@ class QuranAcousticVerifier {
       }
       final local = frames.slice(f0, f1);
       final base = ctcLogProbability(local, window);
-      final runIn = at + 1 < window.length && _intoPlainW(expected, spans, k)
-          ? ctcLogProbability(local, [
+      // The frames read with the «و» here run into a vowel.
+      final runInTokens =
+          at + 1 < window.length && _intoPlainW(expected, spans, k)
+          ? [
               ...window.sublist(0, at),
               ShortVowel.damma.token,
               ...window.sublist(at + 2),
-            ])
+            ]
+          : at > 0 && _openingWa(expected, spans, k)
+          ? [
+              ...window.sublist(0, at - 1),
+              ShortVowel.damma.token,
+              ...window.sublist(at + 1),
+            ]
+          : _wIntoDamma(expected, spans, k)
+          ? [...window.sublist(0, at), ...window.sublist(at + 1)]
           : null;
+      final runIn = runInTokens == null
+          ? null
+          : ctcLogProbability(local, runInTokens);
       // Each alternative against its own margins (its type's, plus its
       // sound group's): a mistake if any clears its error margin, else
       // uncertain if any clears its uncertain one. Reported: the one that
@@ -1426,9 +1526,18 @@ class QuranAcousticVerifier {
           ...window.sublist(at + 1),
         ];
         final said = ctcLogProbability(local, seq);
-        // The next word's «و» heard as this word's vowel: no alternative
-        // that explains the frames worse is a mistake.
+        // A «و» heard as the vowel beside it: no alternative that explains
+        // the frames worse is a mistake.
         if (runIn != null && runIn > said) continue;
+        // Nor, on a fatha whose «و» went to the ayah before (not in these
+        // sounds), a damma: that is the «و» («حَكِيمًا ۝ وَلِلَّهِ», the owner's
+        // 4:131, 8.5; 2026-12-11).
+        if (openingWaJoined &&
+            k == 0 &&
+            alt.tokens.length == 1 &&
+            alt.tokens.single == ShortVowel.damma.token) {
+          continue;
+        }
         final llr = said - base;
         if (llr > bestLlr) {
           bestLlr = llr;
@@ -1440,7 +1549,10 @@ class QuranAcousticVerifier {
                 expected,
                 k,
                 alt.type,
-                alt.tokens.length == 1 ? alt.tokens.single : null,
+                alt.tokens.length == 1 ||
+                        alt.type == RecitationErrorType.sukunError
+                    ? alt.tokens.last
+                    : null,
               );
         final extra = thresholds.sounds[group] ?? const SoundMargins();
         if (llr >= thresholds.errorFor(alt.type) + extra.error &&
@@ -1504,6 +1616,51 @@ class QuranAcousticVerifier {
           !(j + 1 < expected.length && expected[j + 1].geminate);
     }
     return false;
+  }
+
+  /// [expected]`[k]` the fatha of a word's first «وَ» said after a stop
+  /// («وَلِلَّهِ»): its glide, starting from silence, is heard as one damma
+  /// (the owner's 4:131, 6.9, the larger model hearing «وَ»; 2026-12-11).
+  /// Not in flow: «تَضْحَكُونَ وْلَا» is QuranMB's real mistake (53:60).
+  bool _openingWa(List<PhoneticToken> expected, List<FrameSpan?> spans, int k) {
+    if (k == 0 || expected[k].symbol != 'َ') return false;
+    final w = expected[k - 1], at = spans[k - 1];
+    if (at == null ||
+        w.symbol != 'و' ||
+        w.letter != 0 ||
+        w.word != expected[k].word) {
+      return false;
+    }
+    for (var j = k - 2; j >= 0; j--) {
+      if (expected[j].word == w.word) return false;
+      final before = spans[j];
+      if (before != null) {
+        return at.start - before.end - 1 >= thresholds.pauseFrames;
+      }
+    }
+    return true;
+  }
+
+  /// [expected]`[k]` a «و» inside a word before its own damma («تَلْوُۥٓا۟»):
+  /// the same sound twice, heard once (the owner's 4:135, its «و» heard as
+  /// «ن», 7.4; 2026-12-11).
+  static bool _wIntoDamma(
+    List<PhoneticToken> expected,
+    List<FrameSpan?> spans,
+    int k,
+  ) {
+    final t = expected[k];
+    if (t.symbol != 'و' ||
+        t.geminate ||
+        t.letter == 0 ||
+        k + 1 >= expected.length) {
+      return false;
+    }
+    final next = expected[k + 1];
+    return spans[k + 1] != null &&
+        next.word == t.word &&
+        !next.geminate &&
+        'ُۥ'.contains(next.symbol);
   }
 
   static final _qalqalaEcho = phoneticClassOf('ڇ');
