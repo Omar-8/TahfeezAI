@@ -488,6 +488,24 @@ void main() {
       }
     });
 
+    test('4:141 «نَسْتَحْوِذْ»: its «و» heard as a damma on the «ح» is not a '
+        'vowel on a sākin letter', () {
+      final span = words(4141, 19, 19);
+      final ts = span.tokens;
+      final h = ts.indexWhere((t) => t.symbol == 'ح');
+      expect(ts[h + 1].symbol, 'و');
+      // The glide heard mostly as a damma, a trace of «و» (as on the phone).
+      final glide = clearFrames(tokens(span));
+      for (var f = 1 + (h + 1) * 3; f < 3 + (h + 1) * 3; f++) {
+        glide.logProbs[f * glide.classes + ts[h + 1].token] = -1.5;
+        glide.logProbs[f * glide.classes + damma] = 0;
+      }
+      expect(flagged(check(span, glide), 19), isFalse);
+      // «نَسْتَحُوِذْ», a damma said before the «و»: still a mistake.
+      final said = tokens(span)..insert(h + 1, damma);
+      expect(flagged(check(span, clearFrames(said)), 19), isTrue);
+    });
+
     test('4:135 «تَلْوُۥٓا۟»: its «و» run into its own damma is not another '
         'letter', () {
       final span = words(4135, 27, 29);

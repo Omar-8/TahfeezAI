@@ -1507,6 +1507,12 @@ class QuranAcousticVerifier {
             ]
           : _wIntoDamma(expected, spans, k)
           ? [...window.sublist(0, at), ...window.sublist(at + 1)]
+          : at + 1 < window.length && _sukunIntoW(expected, spans, k)
+          ? [
+              ...window.sublist(0, at + 1),
+              ShortVowel.damma.token,
+              ...window.sublist(at + 2),
+            ]
           : null;
       final runIn = runInTokens == null
           ? null
@@ -1661,6 +1667,28 @@ class QuranAcousticVerifier {
         next.word == t.word &&
         !next.geminate &&
         'ُۥ'.contains(next.symbol);
+  }
+
+  /// [expected]`[k]` a sākin letter before a «و» with its own vowel in its
+  /// word («نَسْتَحْوِذْ»): the glide's start heard as a damma on the letter
+  /// (the owner's 4:141, said right, the larger model hearing «و»;
+  /// 2026-12-12).
+  static bool _sukunIntoW(
+    List<PhoneticToken> expected,
+    List<FrameSpan?> spans,
+    int k,
+  ) {
+    final t = expected[k];
+    if (t.kind != PhoneticTokenKind.consonant || k + 2 >= expected.length) {
+      return false;
+    }
+    final w = expected[k + 1], v = expected[k + 2];
+    return spans[k + 1] != null &&
+        w.symbol == 'و' &&
+        !w.geminate &&
+        w.word == t.word &&
+        v.word == t.word &&
+        v.kind == PhoneticTokenKind.vowel;
   }
 
   static final _qalqalaEcho = phoneticClassOf('ڇ');

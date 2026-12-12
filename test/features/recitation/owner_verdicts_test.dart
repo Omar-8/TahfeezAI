@@ -183,6 +183,7 @@ const _sessions = <_Session>[
       '4:128:15': 'صُلْحًا ۚ: a quick stop, marked as a missing idghām',
       '4:131:1': 'وَلِلَّهِ after a stop: the وَ heard as one damma (8.5)',
       '4:135:29': 'تَلْوُۥٓا۟: the و run into its damma, heard as ن (7.4)',
+      '4:141:20': 'نَسْتَحْوِذْ: the و heard as a damma on the ح (replay)',
     },
   ),
 ];
